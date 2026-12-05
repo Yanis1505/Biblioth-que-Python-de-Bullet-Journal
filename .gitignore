@@ -1,0 +1,16 @@
+#fichiers à ignorer dans github
+# Environnement virtuel
+.venv/
+
+# Fichiers Python temporaires
+__pycache__/
+*.py[cod]
+
+# Configuration locale
+.vscode/
+.DS_Store
+
+# Couverture des tests
+.pytest_cache/
+htmlcov/
+.coverage
