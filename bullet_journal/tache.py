@@ -15,5 +15,6 @@ class Tache(Entree):
 
     def abandonner(self):
         self.statut = "abandonnee"
+
     def __str__(self):
         return f"Tâche : {self.nom} - {self.description} ({self.statut})"
