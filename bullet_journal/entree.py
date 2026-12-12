@@ -1,8 +1,48 @@
-from datetime import datetime
+"""La base commune à toutes les entrées du journal."""
+
 import uuid
+from abc import ABC, abstractmethod
+from datetime import date, datetime
 
-class Entree:
+from .exceptions import DateInvalideError, NomVideError
 
-    def __init__(self):
-        self.id = str(uuid.uuid4())
-        self.date_creation = datetime.now()
+
+def valider_date(valeur: date) -> date:
+    """Renvoie la date si elle est correcte, sinon lève une erreur."""
+    # Un datetime (date + heure) est aussi une date pour Python, mais on ne
+    # peut pas le comparer à une date simple : on le refuse donc.
+    if isinstance(valeur, datetime) or not isinstance(valeur, date):
+        raise DateInvalideError(
+            "La date doit être de type date, par exemple date(2026, 12, 25)"
+        )
+    return valeur
+
+
+class Entree(ABC):
+    """Modèle commun aux tâches, aux événements et aux notes.
+
+    On ne crée jamais une Entree directement : on crée une Tache, un
+    Evenement ou une Note.
+    """
+
+    def __init__(
+        self,
+        nom: str,
+        description: str = "",
+        date_log: date | None = None,
+    ) -> None:
+        """Crée une entrée, rangée par défaut à la date du jour."""
+        if not nom.strip():
+            raise NomVideError("Le nom ne peut pas être vide")
+
+        self.id: str = str(uuid.uuid4())
+        self.nom: str = nom
+        self.description: str = description
+        self.date_creation: datetime = datetime.now()
+        self.date_log: date = (
+            date.today() if date_log is None else valider_date(date_log)
+        )
+
+    @abstractmethod
+    def __str__(self) -> str:
+        """Renvoie le texte à afficher pour cette entrée."""
