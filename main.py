@@ -1,40 +1,39 @@
-from bullet_journal.tache import Tache
+"""Démonstration de la bibliothèque Bullet Journal."""
+
+from datetime import timedelta
+
 from bullet_journal.evenement import Evenement
-from bullet_journal.note import Note
+from bullet_journal.exceptions import BulletJournalError
 from bullet_journal.journal import Journal
+from bullet_journal.note import Note
+from bullet_journal.tache import Tache
 
-
-tache = Tache("Réviser Python", "Apprendre la POO")
-
-evenement = Evenement(
-    "Réunion",
-    "Réunion avec le groupe",
-    "2026-12-10"
-)
-
-note = Note("Penser à terminer le projet")
-
-
-print("--- Test de la tâche ---")
-print(tache)
-
-print("--- Test de terminaison ---")
-tache.terminer()
-print(tache.statut)
-
-print("--- Test des entrées ---")
-print(tache)
-print(evenement)
-print(note)
-
-print("--- Test du journal ---")
 journal = Journal()
 
-journal.ajouter_entree(tache)
-journal.ajouter_entree(evenement)
-journal.ajouter_entree(note)
+reviser = Tache("Réviser Python", "Apprendre la POO")
+courses = Tache("Faire les courses", "Acheter du pain")
+sport = Tache("Aller courir", "30 minutes")
+reunion = Evenement("Réunion", "Réunion avec le groupe", "2026-12-10")
+note = Note("Penser à terminer le projet")
 
+for entree in (reviser, courses, sport, reunion, note):
+    journal.ajouter_entree(entree)
+
+print("--- Toutes les entrées ---")
 for entree in journal.lister_entrees():
     print(entree)
 
-print("Nombre d'entrées :", len(journal.entrees))
+print("--- On termine, on reporte et on supprime ---")
+reviser.terminer()
+courses.migrer(courses.date_log + timedelta(days=1))
+journal.supprimer_entree(sport.id)
+
+print("--- Tâches en cours ---")
+for tache in journal.lister_taches_en_cours():
+    print(tache)
+
+print("--- Exemple d'erreur ---")
+try:
+    reviser.abandonner()
+except BulletJournalError as erreur:
+    print("Erreur :", erreur)
