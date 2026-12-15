@@ -1,6 +1,6 @@
 """Démonstration de la bibliothèque Bullet Journal."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import BulletJournalError
@@ -13,7 +13,7 @@ journal = Journal()
 reviser = Tache("Réviser Python", "Apprendre la POO")
 courses = Tache("Faire les courses", "Acheter du pain")
 sport = Tache("Aller courir", "30 minutes")
-reunion = Evenement("Réunion", "Réunion avec le groupe", "2026-12-10")
+reunion = Evenement("Réunion", "Réunion avec le groupe", date(2026, 12, 10))
 note = Note("Penser à terminer le projet")
 
 for entree in (reviser, courses, sport, reunion, note):
