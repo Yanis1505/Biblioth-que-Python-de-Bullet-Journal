@@ -1,6 +1,6 @@
 # Bibliothèque Python de Bullet Journal
 
-Projet de groupe de Yanis, Adam et Naïm.
+Projet de groupe de Yanis, Adam et Naim.
 
 Un bullet journal est un carnet où l'on note ses tâches, ses événements et ses idées. Notre but est d'en faire une version en Python. Pour l'instant, tout reste en mémoire : quand le programme s'arrête, rien n'est sauvegardé.
 
