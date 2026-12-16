@@ -1,11 +1,17 @@
+"""Les notes du journal : des idées ou des informations à retenir."""
+
 from .entree import Entree
 
 
 class Note(Entree):
+    """Un simple texte à retenir, avec une description facultative.
 
-    def __init__(self, contenu):
-        super().__init__(contenu)
+    Une note n'a besoin de rien de plus qu'une Entree : elle reprend donc
+    telle quelle sa création, Note(nom, description="", date_log=None).
+    """
 
-        self.contenu = contenu
-    def __str__(self):
-        return f"Note : {self.contenu}"
+    def __str__(self) -> str:
+        """Renvoie le texte à afficher, avec la description si elle existe."""
+        if self.description:
+            return f"Note : {self.nom} - {self.description}"
+        return f"Note : {self.nom}"
