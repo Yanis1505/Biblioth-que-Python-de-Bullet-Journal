@@ -342,7 +342,7 @@ Un test est un petit programme qui vérifie que le code fait bien ce qu'on veut.
 
 **Prochaine étape** : finir le niveau 1 (événements, notes, logs, CI, documentation).
 
-### 15 décembre – Naïm
+### 15 décembre – Naim
 
 Fin du niveau 1. Chaque partie a été faite sur sa propre **branche**, puis ajoutée à `main` par une **Pull Request** (PR #4 à #8). Une branche est une copie du projet où l'on travaille sans déranger les autres. Une Pull Request demande d'ajouter cette branche à `main` : les autres peuvent relire avant.
 
