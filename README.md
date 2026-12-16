@@ -8,13 +8,13 @@ On code chacun notre tour. Si tu reprends le projet, lis dans cet ordre :
 
 1. [Où en est le projet](#où-en-est-le-projet) : ce qui est fait et ce qui ne l'est pas.
 2. La dernière séance du [journal de bord](#journal-de-bord) : ce qui vient de changer.
-3. [À faire maintenant](#à-faire-maintenant--finir-le-niveau-1) : ton travail, avec le résultat attendu.
+3. [À faire maintenant](#à-faire-maintenant--rendre-le-projet) : ton travail, avec le résultat attendu.
 
 Quand tu as fini, ajoute ta séance dans le journal de bord et mets à jour les listes.
 
 ## Où en est le projet
 
-Le sujet est découpé en niveaux. On finit le niveau 1, puis on passe au niveau 2.
+Le sujet est découpé en niveaux. Le niveau 1 est fini : on peut passer au niveau 2. Le projet est à rendre le **vendredi 18 décembre**.
 
 | Partie du niveau 1 | État |
 | --- | --- |
@@ -22,11 +22,18 @@ Le sujet est découpé en niveaux. On finit le niveau 1, puis on passe au niveau
 | Tâches : créer, terminer, abandonner, reporter, planifier | Fait |
 | Journal : ajouter, retrouver, supprimer, lister les tâches en cours | Fait |
 | Nos propres erreurs | Fait |
-| Tests des tâches et du journal | Fait |
-| Événements et notes | Commencé : une première version simple existe, sans tests |
-| Logs | À faire |
-| Vérification automatique sur GitHub (CI) | À faire |
-| Documentation | Commencée : ce README |
+| Événements (avec date et heure facultative) et notes | Fait |
+| Tests : tâches, journal, événements, notes et logs | Fait : 52 tests |
+| Logs | Fait |
+| Vérification automatique sur GitHub (CI) | Fait : coche verte |
+| Documentation | Fait : ce README |
+
+| Partie du niveau 2 | État |
+| --- | --- |
+| Ranger par jour et par mois (Daily Log, Monthly Log) | À faire |
+| Reporter toutes les tâches en cours d'un jour ou d'un mois | À faire |
+| Signifiants (`*` priorité, `!` idée) | À faire |
+| Affichage avec les symboles du Bullet Journal | À faire |
 
 ## Ce qui existe déjà
 
@@ -36,13 +43,16 @@ Une **classe** est un modèle qui sert à créer des objets. Par exemple, la cla
 | --- | --- | --- |
 | `bullet_journal/entree.py` | `Entree` | La base commune : donne à chaque entrée un nom, une description, un identifiant unique, une date de création et la date du jour où elle est rangée. |
 | `bullet_journal/tache.py` | `Tache` | Une chose à faire. On peut la terminer, l'abandonner, la reporter ou la planifier. Le fichier contient aussi `StatutTache`, la liste des cinq statuts possibles. |
-| `bullet_journal/evenement.py` | `Evenement` | Quelque chose de prévu à une date, comme une réunion. |
-| `bullet_journal/note.py` | `Note` | Un simple texte à retenir. |
+| `bullet_journal/evenement.py` | `Evenement` | Quelque chose de prévu à une date, comme une réunion, avec une heure facultative. |
+| `bullet_journal/note.py` | `Note` | Un simple texte à retenir, avec une description facultative. |
 | `bullet_journal/journal.py` | `Journal` | Le carnet : on y ajoute des entrées, on peut les retrouver, les supprimer, et lister les tâches en cours. |
-| `bullet_journal/exceptions.py` | cinq erreurs | Nos propres erreurs, par exemple `NomVideError` quand un nom est vide. |
-| `bullet_journal/__init__.py` | aucune | Presque vide, c'est normal : il indique à Python que le dossier est un paquet, c'est-à-dire un dossier de code qu'on peut importer. |
-| `main.py` | aucune | Une démonstration qui crée des entrées et les affiche. |
-| `tests/` | aucune | Nos tests : `test_tache.py` pour les tâches, `test_journal.py` pour le journal. |
+| `bullet_journal/exceptions.py` | cinq erreurs | Nos propres erreurs, par exemple `NomVideError` quand un nom est vide. Chaque erreur est notée dans les logs. |
+| `bullet_journal/logs.py` | aucune | La fonction `configurer_logs()`, qui écrit les logs dans deux fichiers. |
+| `bullet_journal/__init__.py` | aucune | Indique à Python que le dossier est un paquet, c'est-à-dire un dossier de code qu'on peut importer. Il empêche aussi la bibliothèque d'écrire des logs tant qu'on ne l'a pas demandé. |
+| `main.py` | aucune | Une démonstration qui crée des entrées, les affiche et remplit les logs. |
+| `tests/` | aucune | Nos tests : un fichier par partie (`test_tache.py`, `test_journal.py`, `test_evenement.py`, `test_note.py`, `test_logs.py`). |
+| `logs/` | aucune | Les fichiers de logs produits par `python main.py` : `debug.log` (tout) et `erreurs.log` (les erreurs). Le sujet demande de les rendre. |
+| `.github/workflows/ci.yml` | aucune | Les instructions du robot de GitHub qui vérifie le code à chaque envoi (la CI). |
 | `requirements.txt` | aucune | La liste des outils à installer. |
 
 `Tache`, `Evenement` et `Note` **héritent** de `Entree` : elles récupèrent automatiquement ce qu'elle contient, sans recopier le code.
@@ -51,7 +61,25 @@ Une **classe** est un modèle qui sert à créer des objets. Par exemple, la cla
 
 Il faut Python 3.11 ou plus récent. Toutes les commandes se tapent dans un terminal ouvert dans le dossier du projet.
 
+Attention sur Mac : la commande `python3` lance souvent le Python 3.9 livré avec le Mac, trop ancien pour ce projet. Le code plante alors dès le début avec `TypeError: unsupported operand type(s) for |`. Utilise un des deux environnements ci-dessous, et tape `python` une fois l'environnement activé.
+
 ### 1. Installer les outils (une seule fois)
+
+Il y a deux façons de faire. Choisis-en une.
+
+**Avec Anaconda** (l'outil demandé par le sujet) :
+
+```bash
+conda create -n bujo python=3.11
+conda activate bujo
+python -m pip install -r requirements.txt
+```
+
+La première ligne crée un **environnement** appelé `bujo` : une boîte séparée du reste de l'ordinateur, avec Python 3.11. La deuxième y entre. La troisième y installe les outils du projet. Si l'environnement `bujo` existe déjà, saute la première ligne.
+
+À chaque nouveau terminal, refais seulement `conda activate bujo`. Si `(bujo)` s'affiche au début de la ligne, c'est bon. Si le terminal répond `conda: command not found`, tape `conda init zsh` (sur Mac), puis ouvre un nouveau terminal.
+
+**Avec venv** (inclus dans Python, si tu n'as pas Anaconda) :
 
 Sur Windows (PowerShell) :
 
@@ -61,10 +89,10 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Sur Mac :
+Sur Mac (avec un Python 3.11 ou plus récent installé depuis python.org) :
 
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
@@ -79,11 +107,17 @@ Si Windows refuse d'activer l'environnement (message rouge), tape cette commande
 Set-ExecutionPolicy -Scope Process RemoteSigned
 ```
 
+Pour vérifier : `python --version` doit afficher 3.11 ou plus.
+
+**Dans VS Code** : appuie sur Cmd + Shift + P (Ctrl + Shift + P sur Windows), tape **Python: Select Interpreter** et choisis `bujo` ou `.venv`. Sinon, VS Code peut souligner en rouge du code qui est correct.
+
 ### 2. Lancer la démonstration
 
 ```bash
 python main.py
 ```
+
+Elle affiche des entrées dans le terminal et écrit ce qu'elle fait dans `logs/debug.log`. L'erreur de la fin de la démonstration est aussi dans `logs/erreurs.log`. Chaque lancement **ajoute** des lignes à la fin des fichiers sans effacer les anciennes : c'est normal, les logs gardent l'historique.
 
 ### 3. Lancer les tests et les vérifications
 
@@ -93,11 +127,117 @@ python -m flake8 bullet_journal tests main.py
 python -m pydocstyle --convention=google bullet_journal main.py
 ```
 
-- **pytest** lance tous nos tests. `25 passed` veut dire que les 25 tests sont réussis. S'il affiche `failed`, quelque chose est cassé, et il indique où.
-- **flake8** vérifie que le code est bien présenté (espaces, lignes vides...).
+- **pytest** lance tous nos tests. `52 passed` veut dire que les 52 tests sont réussis. S'il affiche `failed`, quelque chose est cassé, et il indique où.
+- **flake8** vérifie que le code est bien présenté (espaces, lignes vides, lignes de 79 caractères au plus...). C'est la règle PEP 8 demandée par le sujet.
 - **pydocstyle** vérifie les **docstrings**, les petits textes qui expliquent à quoi sert une classe ou une fonction.
 
-Si flake8 et pydocstyle n'affichent rien, tout est bon. Aujourd'hui, il reste des choses à corriger dans `evenement.py` et `note.py` : le code marche quand même.
+Si flake8 et pydocstyle n'affichent rien, tout est bon.
+
+Ces trois commandes sont aussi lancées automatiquement par GitHub à chaque envoi de code (voir la séance du 15 décembre). Le résultat s'affiche dans l'onglet **Actions** du dépôt, et dans la case **Checks** de chaque Pull Request.
+
+## Utiliser la bibliothèque
+
+Tous les exemples commencent par ces lignes :
+
+```python
+from datetime import date, time
+
+from bullet_journal.evenement import Evenement
+from bullet_journal.exceptions import BulletJournalError
+from bullet_journal.journal import Journal
+from bullet_journal.logs import configurer_logs
+from bullet_journal.note import Note
+from bullet_journal.tache import Tache
+
+configurer_logs()   # facultatif : écrit ce qui se passe dans le dossier logs/
+journal = Journal()
+```
+
+### Les tâches
+
+```python
+tache = Tache("Réviser", "Apprendre Python")              # notée aujourd'hui
+autre = Tache("Courses", "Pain", date(2026, 12, 14))      # notée le 14
+journal.ajouter_entree(tache)
+
+tache.migrer(date(2026, 12, 20))      # reportée au 20 : statut « migrée »
+tache.planifier(date(2027, 2, 1))     # prévue pour février : « planifiée »
+tache.terminer()                      # « terminée »
+autre.abandonner()                    # « abandonnée »
+print(tache.statut.value)             # terminée
+print(tache.est_en_cours)             # False
+```
+
+La nouvelle date de `migrer()` et `planifier()` doit être **après** la date actuelle de la tâche. Une tâche terminée ou abandonnée ne peut plus changer.
+
+### Les événements
+
+```python
+reunion = Evenement("Réunion", "Avec le groupe", date(2026, 12, 25), time(14, 30))
+print(reunion)        # Événement : Réunion - Avec le groupe (25/12/2026 à 14h30)
+
+sans_heure = Evenement("Rendu", "Projet Python", date(2026, 12, 18))
+print(sans_heure)     # Événement : Rendu - Projet Python (18/12/2026)
+
+# Noté le 16 dans le journal, pour un événement qui a lieu le 25 :
+Evenement("Réunion", "Avec le groupe", date(2026, 12, 25), date_log=date(2026, 12, 16))
+```
+
+`date_evenement` est le jour où l'événement **a lieu**. `date_log` est le jour où on l'**écrit** dans le journal.
+
+### Les notes
+
+```python
+idee = Note("Une idée")
+print(idee)           # Note : Une idée
+
+detail = Note("Une idée", "Ranger le journal par mois")
+print(detail)         # Note : Une idée - Ranger le journal par mois
+```
+
+### Le journal
+
+```python
+journal.ajouter_entree(reunion)
+journal.ajouter_entree(idee)
+
+for entree in journal.lister_entrees():          # tout, dans l'ordre d'ajout
+    print(entree)
+for en_cours in journal.lister_taches_en_cours():  # ni terminées ni abandonnées
+    print(en_cours)
+
+retrouvee = journal.trouver_entree(idee.id)      # par identifiant, pas par nom
+journal.supprimer_entree(idee.id)
+```
+
+On retrouve et on supprime une entrée avec son **identifiant** (`id`), jamais avec son nom : deux tâches peuvent porter le même nom.
+
+### Les erreurs
+
+```python
+try:
+    tache.abandonner()                # déjà terminée : c'est interdit
+except BulletJournalError as erreur:
+    print("Erreur :", erreur)         # La tâche « Réviser » est déjà terminée
+```
+
+| Erreur | Quand elle arrive |
+| --- | --- |
+| `NomVideError` | On crée une entrée sans nom. |
+| `DateInvalideError` | La date est un texte, l'heure est un texte, ou on reporte une tâche au même jour ou avant. |
+| `TransitionInterditeError` | On veut changer une tâche déjà terminée ou abandonnée. |
+| `EntreeIntrouvableError` | L'identifiant demandé n'est pas dans le journal. |
+
+`except BulletJournalError` les attrape toutes. Ajouter au journal autre chose qu'une entrée donne une `TypeError`, une erreur de Python.
+
+### Les logs
+
+`configurer_logs()` crée le dossier `logs/` et deux fichiers :
+
+- `debug.log` reçoit tout : créations (`DEBUG`), actions (`INFO`) et erreurs (`ERROR`) ;
+- `erreurs.log` ne reçoit que les erreurs (`ERROR` et `CRITICAL`).
+
+On peut choisir un autre dossier : `configurer_logs("mon_dossier")`. Sans appel à `configurer_logs()`, la bibliothèque n'écrit rien.
 
 ## Journal de bord
 
@@ -196,71 +336,85 @@ Un test est un petit programme qui vérifie que le code fait bien ce qu'on veut.
 | `journal.entrees` | `journal.lister_entrees()` | Le contenu du journal ne peut pas être modifié par erreur. |
 | On pouvait créer une `Entree` toute seule | On crée une `Tache`, un `Evenement` ou une `Note` | `Entree` n'est qu'un modèle commun. |
 
-`evenement.py` et `note.py` ont seulement été adaptés à ces changements. Il reste à les compléter.
+`evenement.py` et `note.py` ont seulement été adaptés à ces changements. Il reste à les compléter (c'est fait depuis, voir le 15 décembre).
 
-**Prochaine étape** : la partie ci-dessous.
+**Prochaine étape** : finir le niveau 1 (événements, notes, logs, CI, documentation).
 
-## À faire maintenant : finir le niveau 1
+### 15 décembre – Naïm
 
-**Avant de commencer**
+Fin du niveau 1. Chaque partie a été faite sur sa propre **branche**, puis ajoutée à `main` par une **Pull Request** (PR #4 à #8). Une branche est une copie du projet où l'on travaille sans déranger les autres. Une Pull Request demande d'ajouter cette branche à `main` : les autres peuvent relire avant.
 
-- Pars de la dernière version des fichiers sur GitHub.
-- Garde le même style que `tache.py` : noms en français, types (`nom: str`) et docstrings partout.
-- Les 25 tests actuels doivent continuer à réussir. Par exemple, `Note("Une idée")` doit toujours marcher avec un seul texte.
+**1. Les événements (`evenement.py`)** – PR #4
 
-### 1. Les événements (`bullet_journal/evenement.py`)
+- La date doit être une vraie date, `date(2026, 12, 25)`, et non un texte. On réutilise `valider_date` d'`entree.py` : la règle n'est écrite qu'à un seul endroit. Une vraie date permet à Python de comparer et de trier les jours, ce dont le niveau 2 aura besoin.
+- Une heure facultative : `heure: time | None = None`. Une heure écrite en texte (`"14:30"`) est refusée avec `DateInvalideError`.
+- On peut choisir `date_log`, comme pour une tâche.
+- L'affichage montre la date au format français, et l'heure si elle existe : `(25/12/2026 à 14h30)`.
+- `tests/test_evenement.py` : 10 tests.
 
-- `date_evenement` doit être une vraie date, comme `date(2026, 12, 25)`, et non un texte. Utiliser `valider_date`, qui existe déjà dans `entree.py`.
-- Ajouter une heure facultative (`heure: time | None = None`).
-- Permettre de choisir `date_log`, comme dans `Tache`. Attention : `date_log` est le jour où on écrit l'événement dans le journal, `date_evenement` est le jour où il a lieu.
-- Afficher la date, et l'heure si elle existe.
-- Dans `main.py`, la date de la réunion est encore un texte : la remplacer par une vraie date.
-- Ajouter les types et les docstrings.
-- Écrire `tests/test_evenement.py` : avec heure, sans heure, date invalide, nom vide.
+**2. Les notes (`note.py`)** – PR #5
 
-**Résultat attendu** : `Evenement("Réunion", "Avec le groupe", date(2026, 12, 25), time(14, 30))` crée un événement qui affiche sa date et son heure. Avec `"2026-12-25"` (un texte), on obtient `DateInvalideError`.
+- Une note peut avoir une description facultative et une `date_log` choisie. `Note("Une idée")` marche toujours.
+- `Note` n'a plus de `__init__` : quand une classe n'en a pas, Python utilise celui de la classe parente, `Entree`, qui fait déjà exactement ce qu'il faut. `Tache` et `Evenement` en gardent un parce qu'elles ajoutent des choses (le statut, la date et l'heure).
+- L'affichage ne montre la description que si elle existe, pour éviter un tiret qui pend : `Note : Une idée`.
+- `tests/test_note.py` : 9 tests. À partir d'ici, flake8 et pydocstyle n'affichent plus rien sur tout le projet.
 
-### 2. Les notes (`bullet_journal/note.py`)
-
-- Permettre d'ajouter une description facultative et de choisir `date_log`, comme dans `Tache`.
-- Ajouter les types et les docstrings.
-- Écrire `tests/test_note.py` : note simple, note avec description, note vide.
-
-**Résultat attendu** : `Note("Une idée")` marche toujours, et `Note("")` donne `NomVideError`. À partir d'ici, flake8 et pydocstyle n'affichent plus rien.
-
-### 3. Les logs
+**3. Les logs (`logs.py`)** – PR #6
 
 Les logs sont des fichiers où le programme note ce qu'il fait. Si quelque chose ne marche pas, on les lit pour comprendre.
 
-- Créer `bullet_journal/logs.py`, avec une fonction `configurer_logs()` qui utilise le module `logging` de Python. `main.py` l'appelle au début.
-- Elle crée deux fichiers : `logs/debug.log` pour tout, et `logs/erreurs.log` seulement pour les erreurs (`ERROR` et `CRITICAL`).
-- Noter les actions : ajouter, supprimer, terminer, migrer, planifier, abandonner. Noter aussi les erreurs.
-- Les envoyer sur GitHub avec le reste : le sujet demande de rendre les fichiers de logs.
+- `configurer_logs()` crée deux fichiers : `logs/debug.log` pour tout, et `logs/erreurs.log` seulement pour `ERROR` et `CRITICAL`. Une erreur est donc écrite dans les deux.
+- Chaque fichier du code a son propre « logger » (`logging.getLogger(__name__)`). Leurs noms commencent tous par `bullet_journal` : régler celui-là les règle tous. Chaque ligne dit donc quel fichier l'a écrite.
+- Les actions sont notées **après** avoir été faites : le fichier ne dit jamais « Tâche terminée » pour une tâche qu'on a refusé de terminer.
 
-**Résultat attendu** : après `python main.py`, les actions sont dans `logs/debug.log`, et l'erreur de la démonstration est dans les deux fichiers.
+| Ce qui est noté | Où | Niveau |
+| --- | --- | --- |
+| Chaque création d'entrée | `entree.py` | `DEBUG` |
+| Ajout et suppression | `journal.py` | `INFO` |
+| Terminer, abandonner, migrer, planifier | `tache.py` | `INFO` |
+| Toutes nos erreurs | `exceptions.py` | `ERROR` |
 
-### 4. La vérification automatique (CI)
+- `tests/test_logs.py` : 8 tests. Ils écrivent dans un dossier temporaire, jamais dans le vrai `logs/`.
+- Les fichiers `logs/debug.log` et `logs/erreurs.log` sont sur GitHub : le sujet demande de les rendre.
 
-La CI est un robot de GitHub : à chaque envoi de code, il lance les tests et les vérifications à notre place.
+**4. La vérification automatique (CI)** – PR #7
 
-- Créer `.github/workflows/ci.yml`. À chaque envoi (`push`), il installe `requirements.txt` avec Python 3.11, puis lance les trois commandes de la partie « Lancer les tests et les vérifications ».
+La CI est un robot de GitHub : à chaque envoi de code (`push`), sur n'importe quelle branche, il prend un ordinateur vide, installe Python 3.11 et `requirements.txt`, puis lance les trois commandes de la partie « Lancer les tests et les vérifications ». Cela couvre ce que demande le sujet : PEP 8, docstrings et tests.
 
-**Résultat attendu** : une coche verte dans l'onglet **Actions** de GitHub. Une croix rouge veut dire qu'il y a quelque chose à corriger : cliquer dessus pour voir quoi.
+- Le fichier est `.github/workflows/ci.yml`. Le point de `.github` en fait un dossier caché : le Finder ne l'affiche pas, mais VS Code et GitHub le voient.
+- Une coche verte veut dire que tout passe. Une croix rouge veut dire qu'il y a quelque chose à corriger : cliquer dessus pour voir quoi.
+- Chaque Pull Request affiche maintenant ce résultat dans sa case **Checks**, avant même la fusion.
 
-### 5. La documentation
+**5. La documentation** – PR #8
 
-- Ajouter dans ce README une partie « Utiliser la bibliothèque », avec un petit exemple pour chaque action : tâche, événement, note et journal.
-- Mettre à jour les tableaux du début et ajouter ta séance dans le journal de bord.
+Ce README : la partie [Utiliser la bibliothèque](#utiliser-la-bibliothèque), l'installation avec Anaconda, les tableaux du début, cette séance et l'organisation du niveau 2.
 
-**Résultat attendu** : quelqu'un qui ne connaît pas le projet peut l'utiliser en lisant seulement le README.
+**Ce qui a changé dans le code existant**
 
-### Le niveau 1 est fini quand
+| Avant | Maintenant | Pourquoi |
+| --- | --- | --- |
+| `Evenement(nom, description, "2026-12-10")` | `Evenement(nom, description, date(2026, 12, 10), heure, date_log)` | Une vraie date, une heure facultative, le choix du jour de rangement. |
+| `Note(contenu)`, avec le texte dans `note.contenu` | `Note(nom, description="", date_log=None)`, avec le texte dans `note.nom` | Le texte était rangé deux fois (`nom` et `contenu`). |
+| `BulletJournalError` était une erreur simple | Elle note chaque erreur dans les logs dès sa création | Toutes nos erreurs en héritent : aucune n'est oubliée, sans répéter le code avant chaque `raise`. |
+| `__init__.py` ne contenait qu'une docstring | Il ajoute un `NullHandler` | Une bibliothèque ne doit rien écrire tant que le programme qui l'utilise ne l'a pas demandé. |
+| `main.py` n'écrivait aucun log | Il appelle `configurer_logs()` au début | C'est lui qui décide d'écrire dans `logs/`. |
 
-- tous les tests réussissent, les anciens et les nouveaux ;
-- flake8 et pydocstyle n'affichent rien ;
-- `python main.py` marche et remplit les logs ;
-- la coche est verte sur GitHub ;
-- ce README est à jour.
+**Le niveau 1 est fini** : les 52 tests réussissent, flake8 et pydocstyle n'affichent rien, `python main.py` remplit les logs, la coche est verte sur GitHub et ce README est à jour.
+
+**Prochaine étape** : rendre le projet, puis le niveau 2 (parties ci-dessous).
+
+## À faire maintenant : rendre le projet
+
+À faire avant le **vendredi 18 décembre à minuit** :
+
+- Relire ce README en entier, et vérifier que `python main.py` et les trois commandes de vérification marchent sur chacun de nos ordinateurs.
+- Si on veut des logs propres : supprimer le dossier `logs/`, relancer `python main.py` une seule fois, puis envoyer les deux fichiers sur GitHub.
+- Rendre le dépôt GitHub **public** : sur GitHub, **Settings** → **General**, tout en bas dans **Danger Zone** → **Change visibility** → **Public**. Seul le propriétaire du dépôt (Yanis) peut le faire.
+- Envoyer le lien du dépôt au prof, à l'adresse indiquée dans le sujet.
+
+**Résultat attendu** : le prof ouvre le lien sans compte et voit le code, les tests, les logs, la CI verte et ce README.
+
+Si le niveau 2 n'est pas fini le 18 : on rend ce qui est dans `main`. Le sujet le dit : un niveau 1 propre et complet vaut mieux qu'un niveau supérieur inachevé. Ne jamais fusionner dans `main` une partie qui n'est pas finie et testée.
 
 ## À faire ensuite : le niveau 2
 
@@ -283,4 +437,66 @@ La CI est un robot de GitHub : à chaque envoi de code, il lance les tests et le
 
 - **Écrire les tests** de tout ça, surtout du report des tâches.
 
-Pour le niveau 3, on décidera ensemble à la fin. Avant de rendre le projet, il faudra aussi rendre le dépôt GitHub public.
+Pour le niveau 3, on décidera ensemble à la fin.
+
+### Comment s'organiser à trois
+
+Au niveau 1, on codait chacun notre tour. Pour le niveau 2, on peut travailler **en même temps**, chacun sur sa partie et sur sa branche.
+
+**Les règles pour ne pas se gêner**
+
+1. Avant de commencer, partir de la dernière version de `main` :
+   ```bash
+   git switch main
+   git pull
+   git switch -c nom-de-la-branche
+   ```
+2. Une partie = une branche = une Pull Request. Faire de petits commits avec un message en français qui dit ce qui a été fait, par exemple « Ajoute les entrées du jour au journal ».
+3. Avant chaque commit, lancer les trois commandes de vérification. Tout doit passer.
+4. Dans la PR, ajouter un des deux autres comme relecteur (**Reviewers**). Fusionner seulement si la case **Checks** est verte.
+5. Après chaque fusion, les deux autres refont `git switch main` puis `git pull`, pour récupérer le travail.
+6. Garder le même style que `tache.py` : noms en français, types et docstrings partout. Copier la forme des tests de `test_tache.py` (fixture, constantes de date comme `LUNDI`, `parametrize`).
+7. À la fin de sa partie, ajouter sa séance dans le journal de bord et mettre à jour le tableau du niveau 2.
+
+**Étape 0 : se mettre d'accord (ensemble, 15 minutes)**
+
+Avant de coder, choisir ensemble les noms ci-dessous (on peut garder ceux proposés). Si on les change, les écrire ici : chacun pourra alors utiliser le travail des autres sans attendre.
+
+**Étape 1 : trois parties en même temps (une par personne)**
+
+| Partie | Branche | Fichiers | Ce qu'il faut faire |
+| --- | --- | --- | --- |
+| A. Signifiants et symboles | `symboles` | `entree.py`, `tache.py`, `evenement.py`, `note.py` | Un `Signifiant` (liste de choix comme `StatutTache` : `PRIORITE = "*"`, `IDEE = "!"`), rangé dans chaque entrée, facultatif. Une propriété `symbole` dans chaque classe : `•` `×` `>` `<` pour une tâche selon son statut, `○` pour un événement, `–` pour une note. Une méthode `ligne()` qui renvoie par exemple `* • Réviser`. Une tâche abandonnée est barrée : `~~Réviser~~`. |
+| B. Daily Log et Monthly Log | `logs-par-date` | `journal.py` | `entrees_du_jour(jour)` : les entrées dont la `date_log` est ce jour. `entrees_du_mois(annee, mois)` : celles de ce mois. |
+| C. Migration de toutes les tâches | `migration` | `journal.py` | `migrer_taches_du_jour(jour, nouveau_jour)` : migre toutes les tâches en cours de ce jour. `migrer_taches_du_mois(annee, mois)` : migre celles du mois au 1er du mois suivant (attention, décembre passe à janvier de l'année suivante). Les deux renvoient la liste des tâches migrées. |
+
+Chaque partie a ses tests, dans le fichier de test qui correspond (`test_tache.py`, `test_journal.py`...).
+
+- La partie A, qui touche le plus de fichiers, est la seule à toucher les entrées : elle ne gêne personne.
+- B et C modifient toutes les deux `journal.py`. Pour éviter un **conflit** (deux personnes qui changent les mêmes lignes), chacun ajoute ses méthodes **à la fin** du fichier, et B fait sa Pull Request en premier, car c'est la plus courte. Avant sa PR, C récupère le travail de B : `git pull origin main` sur sa branche, puis relance les tests.
+- Pour la partie C, penser aux cas d'erreur : une tâche terminée ou abandonnée ne doit pas être migrée (elle n'est plus « en cours »), et le nouveau jour doit être après l'ancien.
+
+**Résultat attendu** : trois PR fusionnées, la coche toujours verte.
+
+**Étape 2 : afficher un log (une personne, quand A et B sont dans `main`)**
+
+- Dans `journal.py` : `afficher_jour(jour)` et `afficher_mois(annee, mois)`, qui renvoient le texte du log, une `ligne()` par entrée, avec les symboles.
+- Les tests de ces deux méthodes.
+
+**Résultat attendu** :
+
+```text
+16/12/2026
+* • Réviser
+× Faire les courses
+○ Réunion (25/12/2026 à 14h30)
+! – Une idée
+```
+
+**Étape 3 : finir (ensemble)**
+
+- Compléter `main.py` pour montrer le niveau 2 : un Daily Log, une migration, les symboles.
+- Ajouter les logs des nouvelles actions (migration de toutes les tâches), relancer `python main.py` et envoyer les fichiers de logs.
+- Compléter la partie [Utiliser la bibliothèque](#utiliser-la-bibliothèque) avec un exemple par nouveauté, et mettre à jour les tableaux du début.
+
+**Si on manque de temps** : faire B et C en premier. Organiser par jour et migrer les tâches est le cœur de la méthode Bullet Journal. Les symboles viennent après.
