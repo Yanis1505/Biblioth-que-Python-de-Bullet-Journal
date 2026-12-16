@@ -5,8 +5,11 @@ from datetime import date, timedelta
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import BulletJournalError
 from bullet_journal.journal import Journal
+from bullet_journal.logs import configurer_logs
 from bullet_journal.note import Note
 from bullet_journal.tache import Tache
+
+configurer_logs()
 
 journal = Journal()
 

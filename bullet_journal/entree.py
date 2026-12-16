@@ -1,10 +1,13 @@
 """La base commune à toutes les entrées du journal."""
 
+import logging
 import uuid
 from abc import ABC, abstractmethod
 from datetime import date, datetime
 
 from .exceptions import DateInvalideError, NomVideError
+
+logger = logging.getLogger(__name__)
 
 
 def valider_date(valeur: date) -> date:
@@ -42,6 +45,7 @@ class Entree(ABC):
         self.date_log: date = (
             date.today() if date_log is None else valider_date(date_log)
         )
+        logger.debug(f"Création : {type(self).__name__} « {nom} »")
 
     @abstractmethod
     def __str__(self) -> str:

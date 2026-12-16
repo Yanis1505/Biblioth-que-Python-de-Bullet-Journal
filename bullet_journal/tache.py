@@ -1,10 +1,13 @@
 """Les tâches du journal et leurs statuts."""
 
+import logging
 from datetime import date
 from enum import Enum
 
 from .entree import Entree, valider_date
 from .exceptions import DateInvalideError, TransitionInterditeError
+
+logger = logging.getLogger(__name__)
 
 
 class StatutTache(Enum):
@@ -47,11 +50,13 @@ class Tache(Entree):
         """Marque la tâche comme terminée."""
         self._verifier_en_cours()
         self._statut = StatutTache.TERMINEE
+        logger.info(f"Tâche terminée : « {self.nom} »")
 
     def abandonner(self) -> None:
         """Marque la tâche comme abandonnée."""
         self._verifier_en_cours()
         self._statut = StatutTache.ABANDONNEE
+        logger.info(f"Tâche abandonnée : « {self.nom} »")
 
     def migrer(self, nouvelle_date: date) -> None:
         """Reporte la tâche à un autre jour."""
@@ -70,6 +75,11 @@ class Tache(Entree):
             )
         self.date_log = nouvelle_date
         self._statut = statut
+        # migrer() et planifier() passent toutes les deux par ici.
+        logger.info(
+            f"Tâche {statut.value} : « {self.nom} » "
+            f"au {nouvelle_date.strftime('%d/%m/%Y')}"
+        )
 
     def _verifier_en_cours(self) -> None:
         """Lève une erreur si la tâche est déjà terminée ou abandonnée."""
