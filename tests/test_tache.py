@@ -53,6 +53,17 @@ def test_nom_vide_refuse(nom: str) -> None:
         Tache(nom, "Apprendre Python")
 
 
+@pytest.mark.parametrize(
+    "nom, description", [(None, "Apprendre"), (42, "Apprendre"), ("A", None)]
+)
+def test_nom_ou_description_pas_texte_refuse(
+    nom: object, description: object
+) -> None:
+    """Le nom et la description doivent être du texte."""
+    with pytest.raises(TypeError):
+        Tache(nom, description)
+
+
 @pytest.mark.parametrize("valeur", ["2026-12-14", datetime(2026, 12, 14)])
 def test_date_invalide_refusee(valeur: object) -> None:
     """Un texte ou un datetime ne sont pas acceptés comme date."""
