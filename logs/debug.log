@@ -1,0 +1,14 @@
+2026-12-16 01:12:11,850 - DEBUG - bullet_journal.entree - Création : Tache « Réviser Python »
+2026-12-16 01:12:11,850 - DEBUG - bullet_journal.entree - Création : Tache « Faire les courses »
+2026-12-16 01:12:11,850 - DEBUG - bullet_journal.entree - Création : Tache « Aller courir »
+2026-12-16 01:12:11,850 - DEBUG - bullet_journal.entree - Création : Evenement « Réunion »
+2026-12-16 01:12:11,850 - DEBUG - bullet_journal.entree - Création : Note « Penser à terminer le projet »
+2026-12-16 01:12:11,851 - INFO - bullet_journal.journal - Ajout au journal : Tâche : Réviser Python - Apprendre la POO (à faire)
+2026-12-16 01:12:11,851 - INFO - bullet_journal.journal - Ajout au journal : Tâche : Faire les courses - Acheter du pain (à faire)
+2026-12-16 01:12:11,851 - INFO - bullet_journal.journal - Ajout au journal : Tâche : Aller courir - 30 minutes (à faire)
+2026-12-16 01:12:11,851 - INFO - bullet_journal.journal - Ajout au journal : Événement : Réunion - Réunion avec le groupe (10/12/2026)
+2026-12-16 01:12:11,851 - INFO - bullet_journal.journal - Ajout au journal : Note : Penser à terminer le projet
+2026-12-16 01:12:11,851 - INFO - bullet_journal.tache - Tâche terminée : « Réviser Python »
+2026-12-16 01:12:11,851 - INFO - bullet_journal.tache - Tâche migrée : « Faire les courses » au 17/12/2026
+2026-12-16 01:12:11,851 - INFO - bullet_journal.journal - Suppression du journal : Tâche : Aller courir - 30 minutes (à faire)
+2026-12-16 01:12:11,851 - ERROR - bullet_journal.exceptions - TransitionInterditeError : La tâche « Réviser Python » est déjà terminée

@@ -1,8 +1,12 @@
 """Le journal, qui contient toutes les entrées."""
 
+import logging
+
 from .entree import Entree
 from .exceptions import EntreeIntrouvableError
 from .tache import Tache
+
+logger = logging.getLogger(__name__)
 
 
 class Journal:
@@ -17,9 +21,12 @@ class Journal:
     def ajouter_entree(self, entree: Entree) -> None:
         """Ajoute une tâche, un événement ou une note au journal."""
         if not isinstance(entree, Entree):
+            # TypeError n'est pas une de nos erreurs : on la note nous-mêmes.
+            logger.error(f"Ajout refusé : {entree!r} n'est pas une entrée")
             raise TypeError("L'entrée doit être un objet de type Entree")
 
         self._entrees[entree.id] = entree
+        logger.info(f"Ajout au journal : {entree}")
 
     def trouver_entree(self, identifiant: str) -> Entree:
         """Renvoie l'entrée qui a cet identifiant."""
@@ -33,6 +40,7 @@ class Journal:
         """Supprime du journal l'entrée qui a cet identifiant."""
         entree = self.trouver_entree(identifiant)
         del self._entrees[entree.id]
+        logger.info(f"Suppression du journal : {entree}")
 
     def lister_entrees(self) -> list[Entree]:
         """Renvoie toutes les entrées, dans l'ordre d'ajout."""
