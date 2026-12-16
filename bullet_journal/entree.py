@@ -35,6 +35,10 @@ class Entree(ABC):
         date_log: date | None = None,
     ) -> None:
         """Crée une entrée, rangée par défaut à la date du jour."""
+        if not isinstance(nom, str) or not isinstance(description, str):
+            # TypeError n'est pas une de nos erreurs : on la note nous-mêmes.
+            logger.error(f"Création refusée : nom {nom!r}")
+            raise TypeError("Le nom et la description doivent être du texte")
         if not nom.strip():
             raise NomVideError("Le nom ne peut pas être vide")
 

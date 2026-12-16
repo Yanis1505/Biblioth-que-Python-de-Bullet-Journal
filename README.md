@@ -23,7 +23,7 @@ Le sujet est découpé en niveaux. Le niveau 1 est fini : on peut passer au nive
 | Journal : ajouter, retrouver, supprimer, lister les tâches en cours | Fait |
 | Nos propres erreurs | Fait |
 | Événements (avec date et heure facultative) et notes | Fait |
-| Tests : tâches, journal, événements, notes et logs | Fait : 52 tests |
+| Tests : tâches, journal, événements, notes et logs | Fait : 55 tests, tout le code est testé |
 | Logs | Fait |
 | Vérification automatique sur GitHub (CI) | Fait : coche verte |
 | Documentation | Fait : ce README |
@@ -127,7 +127,7 @@ python -m flake8 bullet_journal tests main.py
 python -m pydocstyle --convention=google bullet_journal main.py
 ```
 
-- **pytest** lance tous nos tests. `52 passed` veut dire que les 52 tests sont réussis. S'il affiche `failed`, quelque chose est cassé, et il indique où.
+- **pytest** lance tous nos tests. `55 passed` veut dire que les 55 tests sont réussis. S'il affiche `failed`, quelque chose est cassé, et il indique où.
 - **flake8** vérifie que le code est bien présenté (espaces, lignes vides, lignes de 79 caractères au plus...). C'est la règle PEP 8 demandée par le sujet.
 - **pydocstyle** vérifie les **docstrings**, les petits textes qui expliquent à quoi sert une classe ou une fonction.
 
@@ -228,7 +228,9 @@ except BulletJournalError as erreur:
 | `TransitionInterditeError` | On veut changer une tâche déjà terminée ou abandonnée. |
 | `EntreeIntrouvableError` | L'identifiant demandé n'est pas dans le journal. |
 
-`except BulletJournalError` les attrape toutes. Ajouter au journal autre chose qu'une entrée donne une `TypeError`, une erreur de Python.
+`except BulletJournalError` les attrape toutes. Deux cas donnent une `TypeError`, une erreur de Python : ajouter au journal autre chose qu'une entrée, et créer une entrée dont le nom ou la description n'est pas du texte (`Tache(None, "x")`).
+
+Seules les tâches se migrent : une note ou un événement n'a pas de méthode `migrer()`. Essayer donne une `AttributeError`, une erreur de Python. On a choisi de ne pas leur donner cette méthode plutôt que de la créer juste pour la refuser : migrer une note est alors impossible à écrire, et non seulement interdit.
 
 ### Les logs
 
@@ -389,6 +391,15 @@ La CI est un robot de GitHub : à chaque envoi de code (`push`), sur n'importe q
 
 Ce README : la partie [Utiliser la bibliothèque](#utiliser-la-bibliothèque), l'installation avec Anaconda, les tableaux du début, cette séance et l'organisation du niveau 2.
 
+**6. Les dernières vérifications** – PR #9
+
+On a tout relancé sur une copie neuve du dépôt téléchargée depuis GitHub, comme le prof la verra : tout passe. Les tests exécutent 100 % des lignes du code (mesuré avec l'outil `coverage`). En essayant des saisies bizarres, on a trouvé deux trous, maintenant bouchés :
+
+- un nom qui n'est pas du texte (`Tache(None, "x")`) donnait un message incompréhensible de Python ;
+- une description qui n'est pas du texte était acceptée, et `Tache("a", None)` affichait `Tâche : a - None`.
+
+Les deux donnent maintenant une `TypeError` claire, notée dans les logs. La vérification est dans `Entree` : elle protège d'un coup les tâches, les événements et les notes. 3 tests de plus dans `test_tache.py`, soit 55 tests.
+
 **Ce qui a changé dans le code existant**
 
 | Avant | Maintenant | Pourquoi |
@@ -398,8 +409,9 @@ Ce README : la partie [Utiliser la bibliothèque](#utiliser-la-bibliothèque), l
 | `BulletJournalError` était une erreur simple | Elle note chaque erreur dans les logs dès sa création | Toutes nos erreurs en héritent : aucune n'est oubliée, sans répéter le code avant chaque `raise`. |
 | `__init__.py` ne contenait qu'une docstring | Il ajoute un `NullHandler` | Une bibliothèque ne doit rien écrire tant que le programme qui l'utilise ne l'a pas demandé. |
 | `main.py` n'écrivait aucun log | Il appelle `configurer_logs()` au début | C'est lui qui décide d'écrire dans `logs/`. |
+| `Entree` acceptait n'importe quoi comme nom ou description | Le nom et la description doivent être du texte | Un message clair au lieu d'une erreur obscure ou d'un affichage faux. |
 
-**Le niveau 1 est fini** : les 52 tests réussissent, flake8 et pydocstyle n'affichent rien, `python main.py` remplit les logs, la coche est verte sur GitHub et ce README est à jour.
+**Le niveau 1 est fini** : les 55 tests réussissent, flake8 et pydocstyle n'affichent rien, `python main.py` remplit les logs, la coche est verte sur GitHub et ce README est à jour.
 
 **Prochaine étape** : rendre le projet, puis le niveau 2 (parties ci-dessous).
 
