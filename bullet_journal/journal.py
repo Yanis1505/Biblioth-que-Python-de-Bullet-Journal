@@ -1,9 +1,10 @@
 """Le journal, qui contient toutes les entrées."""
 
 import logging
+from datetime import date
 
-from .entree import Entree
-from .exceptions import EntreeIntrouvableError
+from .entree import Entree, valider_date
+from .exceptions import DateInvalideError, EntreeIntrouvableError
 from .tache import Tache
 
 logger = logging.getLogger(__name__)
@@ -53,3 +54,25 @@ class Journal:
             for entree in self._entrees.values()
             if isinstance(entree, Tache) and entree.est_en_cours
         ]
+
+    def entrees_du_jour(self, jour: date) -> list[Entree]:
+        """Renvoie les entrées rangées à ce jour (Daily Log)."""
+        valider_date(jour)
+        return [
+            entree
+            for entree in self._entrees.values()
+            if entree.date_log == jour
+        ]
+
+    def entrees_du_mois(self, annee: int, mois: int) -> list[Entree]:
+        """Renvoie les entrées rangées dans ce mois (Monthly Log)."""
+        if not 1 <= mois <= 12:
+            raise DateInvalideError("Le mois doit être entre 1 et 12")
+        du_mois = [
+            entree
+            for entree in self._entrees.values()
+            if entree.date_log.year == annee and entree.date_log.month == mois
+        ]
+        # Dans un mois, on range les entrées par jour. Le tri garde l'ordre
+        # d'ajout pour les entrées d'un même jour.
+        return sorted(du_mois, key=lambda entree: entree.date_log)
