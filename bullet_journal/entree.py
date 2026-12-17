@@ -4,10 +4,19 @@ import logging
 import uuid
 from abc import ABC, abstractmethod
 from datetime import date, datetime
+from enum import Enum
 
 from .exceptions import DateInvalideError, NomVideError
 
+
 logger = logging.getLogger(__name__)
+
+
+class Signifiant(Enum):
+    """Les marques facultatives associées à une entrée."""
+
+    PRIORITE = "*"
+    IDEE = "!"
 
 
 def valider_date(valeur: date) -> date:
@@ -33,6 +42,7 @@ class Entree(ABC):
         nom: str,
         description: str = "",
         date_log: date | None = None,
+        signifiant: Signifiant | None = None,
     ) -> None:
         """Crée une entrée, rangée par défaut à la date du jour."""
         if not isinstance(nom, str) or not isinstance(description, str):
@@ -41,6 +51,8 @@ class Entree(ABC):
             raise TypeError("Le nom et la description doivent être du texte")
         if not nom.strip():
             raise NomVideError("Le nom ne peut pas être vide")
+        if signifiant is not None and not isinstance(signifiant, Signifiant):
+            raise TypeError("Le signifiant doit être de type Signifiant")
 
         self.id: str = str(uuid.uuid4())
         self.nom: str = nom
@@ -49,6 +61,7 @@ class Entree(ABC):
         self.date_log: date = (
             date.today() if date_log is None else valider_date(date_log)
         )
+        self.signifiant: Signifiant | None = signifiant
         logger.debug(f"Création : {type(self).__name__} « {nom} »")
 
     @abstractmethod
