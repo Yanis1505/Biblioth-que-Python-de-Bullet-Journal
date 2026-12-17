@@ -2,7 +2,7 @@
 
 from datetime import date, time
 
-from .entree import Entree, valider_date
+from .entree import Entree, Signifiant, valider_date
 from .exceptions import DateInvalideError
 
 
@@ -20,9 +20,10 @@ class Evenement(Entree):
         date_evenement: date,
         heure: time | None = None,
         date_log: date | None = None,
+        signifiant: Signifiant | None = None,
     ) -> None:
         """Crée un événement à la date donnée, avec ou sans heure."""
-        super().__init__(nom, description, date_log)
+        super().__init__(nom, description, date_log, signifiant=signifiant)
         # valider_date refuse un texte comme "2026-12-25" : on veut une
         # vraie date, pour pouvoir plus tard trier et comparer les jours.
         self.date_evenement: date = valider_date(date_evenement)
@@ -31,6 +32,16 @@ class Evenement(Entree):
                 "L'heure doit être de type time, par exemple time(14, 30)"
             )
         self.heure: time | None = heure
+
+    @property
+    def symbole(self) -> str:
+        """Renvoie le symbole associé à un événement."""
+        return "○"
+
+    def ligne(self) -> str:
+        """Renvoie la ligne de l'événement avec son signifiant."""
+        prefixe = f"{self.signifiant.value} " if self.signifiant else ""
+        return f"{prefixe}{self.symbole} {self.nom}"
 
     def __str__(self) -> str:
         """Renvoie le texte à afficher, avec la date et l'heure éventuelle."""

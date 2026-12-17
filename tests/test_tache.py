@@ -1,6 +1,7 @@
 """Tests de la classe Tache."""
 
 from datetime import date, datetime
+from bullet_journal.entree import Signifiant
 
 import pytest
 
@@ -143,3 +144,58 @@ def test_tache_finie_ne_change_plus(tache: Tache, fin: str) -> None:
 def test_affichage(tache: Tache) -> None:
     """Le texte affiché contient le nom, la description et le statut."""
     assert str(tache) == "Tâche : Réviser - Apprendre Python (à faire)"
+
+
+def test_ligne_tache_a_faire(tache: Tache) -> None:
+    """Une tâche à faire affiche le symbole •."""
+    assert tache.ligne() == "• Réviser"
+
+
+def test_ligne_tache_terminee(tache: Tache) -> None:
+    """Une tâche terminée affiche le symbole ×."""
+    tache.terminer()
+
+    assert tache.ligne() == "× Réviser"
+
+
+def test_ligne_tache_migree(tache: Tache) -> None:
+    """Une tâche migrée affiche le symbole >."""
+    tache.migrer(MARDI)
+
+    assert tache.ligne() == "> Réviser"
+
+
+def test_ligne_tache_planifiee(tache: Tache) -> None:
+    """Une tâche planifiée affiche le symbole <."""
+    tache.planifier(date(2027, 2, 1))
+
+    assert tache.ligne() == "< Réviser"
+
+
+def test_ligne_tache_abandonnee(tache: Tache) -> None:
+    """Une tâche abandonnée affiche son nom barré."""
+    tache.abandonner()
+
+    assert tache.ligne() == "\033[9mRéviser\033[0m"
+
+
+def test_ligne_tache_avec_priorite() -> None:
+    """Une tâche prioritaire affiche le symbole *."""
+    tache = Tache(
+        "Réviser",
+        "Apprendre Python",
+        LUNDI,
+        signifiant=Signifiant.PRIORITE,
+    )
+    assert tache.ligne() == "* • Réviser"
+
+
+def test_ligne_tache_avec_idee() -> None:
+    """Une tâche avec une idée affiche le symbole !."""
+    tache = Tache(
+        "Réviser",
+        "Apprendre Python",
+        LUNDI,
+        signifiant=Signifiant.IDEE,
+    )
+    assert tache.ligne() == "! • Réviser"

@@ -4,7 +4,7 @@ import logging
 from datetime import date
 from enum import Enum
 
-from .entree import Entree, valider_date
+from .entree import Entree, Signifiant, valider_date
 from .exceptions import DateInvalideError, TransitionInterditeError
 
 logger = logging.getLogger(__name__)
@@ -28,9 +28,10 @@ class Tache(Entree):
         nom: str,
         description: str,
         date_log: date | None = None,
+        signifiant: Signifiant | None = None,
     ) -> None:
         """Crée une tâche avec le statut « à faire »."""
-        super().__init__(nom, description, date_log)
+        super().__init__(nom, description, date_log, signifiant=signifiant)
         self._statut: StatutTache = StatutTache.A_FAIRE
 
     @property
@@ -45,6 +46,18 @@ class Tache(Entree):
             StatutTache.TERMINEE,
             StatutTache.ABANDONNEE,
         )
+
+    @property
+    def symbole(self) -> str:
+        """Renvoie le symbole correspondant au statut de la tâche."""
+        symboles = {
+            StatutTache.A_FAIRE: "•",
+            StatutTache.TERMINEE: "×",
+            StatutTache.MIGREE: ">",
+            StatutTache.PLANIFIEE: "<",
+            StatutTache.ABANDONNEE: "",
+        }
+        return symboles[self._statut]
 
     def terminer(self) -> None:
         """Marque la tâche comme terminée."""
@@ -91,3 +104,15 @@ class Tache(Entree):
     def __str__(self) -> str:
         """Renvoie le texte à afficher pour cette tâche."""
         return f"Tâche : {self.nom} - {self.description} ({self.statut.value})"
+
+    def ligne(self) -> str:
+        """Renvoie la ligne de la tâche avec son symbole et son signifiant."""
+        prefixe = ""
+
+        if self.signifiant is not None:
+            prefixe = f"{self.signifiant.value} "
+
+        if self.statut == StatutTache.ABANDONNEE:
+            return f"{prefixe}\033[9m{self.nom}\033[0m"
+
+        return f"{prefixe}{self.symbole} {self.nom}"

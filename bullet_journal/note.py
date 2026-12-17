@@ -10,6 +10,16 @@ class Note(Entree):
     telle quelle sa création, Note(nom, description="", date_log=None).
     """
 
+    @property
+    def symbole(self) -> str:
+        """Renvoie le symbole associé à une note."""
+        return "–"
+
+    def ligne(self) -> str:
+        """Renvoie la ligne de la note avec son signifiant."""
+        prefixe = f"{self.signifiant.value} " if self.signifiant else ""
+        return f"{prefixe}{self.symbole} {self.nom}"
+
     def __str__(self) -> str:
         """Renvoie le texte à afficher, avec la description si elle existe."""
         if self.description:
