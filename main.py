@@ -35,6 +35,15 @@ print("--- Tâches en cours ---")
 for tache in journal.lister_taches_en_cours():
     print(tache)
 
+aujourd_hui = date.today()
+print(f"--- Daily Log du {aujourd_hui.strftime('%d/%m/%Y')} ---")
+for entree in journal.entrees_du_jour(aujourd_hui):
+    print(entree)
+
+print(f"--- Monthly Log de {aujourd_hui.strftime('%m/%Y')} ---")
+for entree in journal.entrees_du_mois(aujourd_hui.year, aujourd_hui.month):
+    print(entree)
+
 print("--- Exemple d'erreur ---")
 try:
     reviser.abandonner()

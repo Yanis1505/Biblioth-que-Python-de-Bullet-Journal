@@ -30,7 +30,7 @@ Le sujet est découpé en niveaux. Le niveau 1 est fini : on peut passer au nive
 
 | Partie du niveau 2 | État |
 | --- | --- |
-| Ranger par jour et par mois (Daily Log, Monthly Log) | À faire |
+| Ranger par jour et par mois (Daily Log, Monthly Log) | Fait |
 | Reporter toutes les tâches en cours d'un jour ou d'un mois | À faire |
 | Signifiants (`*` priorité, `!` idée) | À faire |
 | Affichage avec les symboles du Bullet Journal | À faire |
@@ -45,11 +45,11 @@ Une **classe** est un modèle qui sert à créer des objets. Par exemple, la cla
 | `bullet_journal/tache.py` | `Tache` | Une chose à faire. On peut la terminer, l'abandonner, la reporter ou la planifier. Le fichier contient aussi `StatutTache`, la liste des cinq statuts possibles. |
 | `bullet_journal/evenement.py` | `Evenement` | Quelque chose de prévu à une date, comme une réunion, avec une heure facultative. |
 | `bullet_journal/note.py` | `Note` | Un simple texte à retenir, avec une description facultative. |
-| `bullet_journal/journal.py` | `Journal` | Le carnet : on y ajoute des entrées, on peut les retrouver, les supprimer, et lister les tâches en cours. |
+| `bullet_journal/journal.py` | `Journal` | Le carnet : on y ajoute des entrées, on peut les retrouver, les supprimer, lister les tâches en cours, et lister les entrées d'un jour (Daily Log) ou d'un mois (Monthly Log). |
 | `bullet_journal/exceptions.py` | cinq erreurs | Nos propres erreurs, par exemple `NomVideError` quand un nom est vide. Chaque erreur est notée dans les logs. |
 | `bullet_journal/logs.py` | aucune | La fonction `configurer_logs()`, qui écrit les logs dans deux fichiers. |
 | `bullet_journal/__init__.py` | aucune | Indique à Python que le dossier est un paquet, c'est-à-dire un dossier de code qu'on peut importer. Il empêche aussi la bibliothèque d'écrire des logs tant qu'on ne l'a pas demandé. |
-| `main.py` | aucune | Une démonstration qui crée des entrées, les affiche et remplit les logs. |
+| `main.py` | aucune | Une démonstration qui crée des entrées, les affiche, montre le Daily Log du jour et le Monthly Log du mois, et remplit les logs. |
 | `tests/` | aucune | Nos tests : un fichier par partie (`test_tache.py`, `test_journal.py`, `test_evenement.py`, `test_note.py`, `test_logs.py`). |
 | `logs/` | aucune | Les fichiers de logs produits par `python main.py` : `debug.log` (tout) et `erreurs.log` (les erreurs). Le sujet demande de les rendre. |
 | `.github/workflows/ci.yml` | aucune | Les instructions du robot de GitHub qui vérifie le code à chaque envoi (la CI). |
@@ -127,7 +127,7 @@ python -m flake8 bullet_journal tests main.py
 python -m pydocstyle --convention=google bullet_journal main.py
 ```
 
-- **pytest** lance tous nos tests. `55 passed` veut dire que les 55 tests sont réussis. S'il affiche `failed`, quelque chose est cassé, et il indique où.
+- **pytest** lance tous nos tests. `63 passed` veut dire que les 63 tests sont réussis. S'il affiche `failed`, quelque chose est cassé, et il indique où.
 - **flake8** vérifie que le code est bien présenté (espaces, lignes vides, lignes de 79 caractères au plus...). C'est la règle PEP 8 demandée par le sujet.
 - **pydocstyle** vérifie les **docstrings**, les petits textes qui expliquent à quoi sert une classe ou une fonction.
 
@@ -211,6 +211,25 @@ journal.supprimer_entree(idee.id)
 ```
 
 On retrouve et on supprime une entrée avec son **identifiant** (`id`), jamais avec son nom : deux tâches peuvent porter le même nom.
+
+### Le Daily Log et le Monthly Log
+
+```python
+lundi = Tache("Réviser", "Apprendre Python", date(2026, 12, 14))
+noel = Tache("Cadeaux", "Pour Noël", date(2026, 12, 24))
+journal.ajouter_entree(noel)
+journal.ajouter_entree(lundi)
+
+for entree in journal.entrees_du_jour(date(2026, 12, 14)):  # Daily Log du 14
+    print(entree)             # Tâche : Réviser - Apprendre Python (à faire)
+
+for entree in journal.entrees_du_mois(2026, 12):   # Monthly Log de décembre
+    print(entree)             # rangées par jour : Réviser (14) avant Cadeaux (24)
+```
+
+Les deux se basent sur la `date_log`, le jour où l'entrée est rangée dans le journal. Une tâche migrée change donc de jour : elle quitte le Daily Log de l'ancien jour et arrive dans celui du nouveau. Le Monthly Log range les entrées par jour, et garde l'ordre d'ajout pour celles d'un même jour.
+
+Un jour écrit en texte, ou un mois qui n'est pas entre 1 et 12, donne une `DateInvalideError`.
 
 ### Les erreurs
 
@@ -415,6 +434,25 @@ Les deux donnent maintenant une `TypeError` claire, notée dans les logs. La vé
 
 **Prochaine étape** : rendre le projet, puis le niveau 2 (parties ci-dessous).
 
+### 17 décembre – Naim
+
+Début du niveau 2. On s'est réparti les trois parties de l'étape 1 : Adam fait la partie A (signifiants et symboles), Naim la partie B (Daily Log et Monthly Log) et Yanis la partie C (migration de toutes les tâches).
+
+**Partie B : le Daily Log et le Monthly Log (`journal.py`)**
+
+Dans un Bullet Journal, le Daily Log est la page d'un jour, et le Monthly Log celle d'un mois. Chaque entrée a déjà une `date_log`, le jour où elle est rangée : il suffit de demander au journal les entrées d'une date.
+
+- `entrees_du_jour(jour)` renvoie les entrées dont la `date_log` est ce jour, dans l'ordre d'ajout. Le jour passe par `valider_date`, comme partout : un texte est refusé.
+- `entrees_du_mois(annee, mois)` renvoie les entrées de ce mois, rangées par jour avec `sorted`. On compare l'**année** et le mois : sinon, décembre 2025 se mélangerait avec décembre 2026. Un mois qui n'est pas entre 1 et 12 est refusé avec `DateInvalideError`.
+- Les deux méthodes sont ajoutées à la fin de `journal.py`, pour ne pas toucher les mêmes lignes que la partie C, qui modifie aussi ce fichier.
+- Elles ne font que lire le journal, sans rien changer : elles n'écrivent rien dans les logs, comme `lister_entrees()`.
+- `main.py` montre le Daily Log du jour et le Monthly Log du mois. La tâche migrée au lendemain n'est pas dans le Daily Log, mais elle est dans le Monthly Log.
+- `tests/test_journal.py` : 8 tests de plus, soit 63 tests. Ils vérifient les trois sortes d'entrées, un jour vide, une tâche migrée qui change de jour, un même mois d'une autre année, un jour ou un mois invalide.
+
+**Pour la partie C** : `entrees_du_jour()` et `entrees_du_mois()` donnent déjà les entrées d'un jour ou d'un mois. La migration n'a plus qu'à garder les tâches en cours et appeler `migrer()` sur chacune. Avant de commencer, faire `git switch main` puis `git pull` pour partir de cette version de `journal.py`.
+
+**Prochaine étape** : les parties A et C, puis l'étape 2 (afficher un log avec les symboles).
+
 ## À faire maintenant : rendre le projet
 
 À faire avant le **vendredi 18 décembre à minuit** :
@@ -475,6 +513,8 @@ Au niveau 1, on codait chacun notre tour. Pour le niveau 2, on peut travailler *
 Avant de coder, choisir ensemble les noms ci-dessous (on peut garder ceux proposés). Si on les change, les écrire ici : chacun pourra alors utiliser le travail des autres sans attendre.
 
 **Étape 1 : trois parties en même temps (une par personne)**
+
+Répartition : Adam fait la partie A, Naim la partie B (faite, voir le 17 décembre), Yanis la partie C.
 
 | Partie | Branche | Fichiers | Ce qu'il faut faire |
 | --- | --- | --- | --- |
