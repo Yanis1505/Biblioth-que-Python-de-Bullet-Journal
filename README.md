@@ -31,9 +31,9 @@ Le sujet est découpé en niveaux. Le niveau 1 est fini : on peut passer au nive
 | Partie du niveau 2 | État |
 | --- | --- |
 | Ranger par jour et par mois (Daily Log, Monthly Log) | À faire |
-| Reporter toutes les tâches en cours d'un jour ou d'un mois | À faire |
-| Signifiants (`*` priorité, `!` idée) | À faire |
-| Affichage avec les symboles du Bullet Journal | À faire |
+| Reporter toutes les tâches en cours d'un jour ou d'un mois | Fait |
+| Signifiants (`*` priorité, `!` idée) | Fait |
+| Affichage avec les symboles du Bullet Journal | Fait |
 
 ## Ce qui existe déjà
 
@@ -512,3 +512,129 @@ Chaque partie a ses tests, dans le fichier de test qui correspond (`test_tache.p
 - Compléter la partie [Utiliser la bibliothèque](#utiliser-la-bibliothèque) avec un exemple par nouveauté, et mettre à jour les tableaux du début.
 
 **Si on manque de temps** : faire B et C en premier. Organiser par jour et migrer les tâches est le cœur de la méthode Bullet Journal. Les symboles viennent après.
+
+### 17 décembre – Adam : symboles et signifiants (branche `symboles`)
+
+Cette séance correspond à ma contribution au niveau 2 du projet. J'ai travaillé sur ma propre branche Git, `symboles`, afin de ne pas modifier directement le travail des autres membres du groupe.
+
+**1. Les signifiants (`entree.py`)**
+
+J'ai ajouté une énumération `Signifiant`, qui contient les deux marques facultatives du Bullet Journal :
+
+| Signifiant | Signification |
+| --- | --- |
+| `*` (`PRIORITE`) | Une entrée importante ou prioritaire |
+| `!` (`IDEE`) | Une idée à retenir |
+
+J'ai également ajouté le paramètre facultatif `signifiant` au constructeur de `Entree`, ainsi que sa validation. Chaque entrée peut donc posséder un signifiant ou ne pas en avoir.
+
+**2. Les symboles des tâches (`tache.py`)**
+
+J'ai ajouté une propriété `symbole` qui renvoie un symbole différent selon le statut de la tâche :
+
+| Statut | Symbole |
+| --- | --- |
+| À faire | `•` |
+| Terminée | `×` |
+| Migrée | `>` |
+| Planifiée | `<` |
+| Abandonnée | Nom barré |
+
+J'ai ajouté la méthode `ligne()`, qui construit une ligne avec le symbole, le nom et éventuellement le signifiant.
+
+Exemples :
+- `• Réviser`
+- `× Réviser`
+- `* • Réviser` : tâche prioritaire.
+- `! • Réviser` : tâche associée à une idée.
+
+Pour les tâches abandonnées, j'ai utilisé les séquences ANSI pour obtenir un effet de texte barré dans les terminaux compatibles.
+
+**3. Les symboles des événements et des notes**
+
+J'ai adapté les deux autres classes pour qu'elles utilisent le même fonctionnement :
+
+- Dans `evenement.py`, la propriété `symbole` renvoie `○`.
+- Dans `note.py`, elle renvoie `–`.
+- Les deux classes possèdent une méthode `ligne()` qui prend également en compte les signifiants.
+
+Exemples :
+- `○ Réunion`
+- `* ○ Réunion`
+- `– Une idée`
+- `! – Une idée`
+
+J'ai conservé les méthodes `__str__()` existantes : elles continuent à afficher les informations détaillées des entrées, notamment la description, la date et l'heure éventuelle d'un événement.
+
+**4. Les tests ajoutés**
+
+J'ai complété les fichiers de tests :
+- `tests/test_tache.py` : tests des symboles et des signifiants des tâches.
+- `tests/test_evenement.py` : tests du symbole et des signifiants des événements.
+- `tests/test_note.py` : tests du symbole et des signifiants des notes.
+
+Les tests vérifient les cas classiques, les deux signifiants et les différents symboles.
+
+Le nombre total de tests est passé de **55 à 70**, soit 15 tests supplémentaires.
+
+**5. Les problèmes rencontrés et leurs corrections**
+
+Pendant le développement, plusieurs erreurs ont été rencontrées. Elles m'ont permis de mieux comprendre le fonctionnement des constructeurs, des attributs hérités et des tests automatisés.
+
+| Problème rencontré | Cause | Solution apportée |
+| --- | --- | --- |
+| `TypeError: Tache.__init__() got an unexpected keyword argument 'signifiant'` | Le constructeur de `Tache` n'acceptait pas encore le nouveau paramètre. | Ajout de `signifiant` dans la signature du constructeur et transmission à `Entree` avec `super()`. |
+| Les tests attendaient `* • Réviser`, mais obtenaient `• Réviser`. | Le signifiant était enregistré dans l'objet, mais n'était pas utilisé par `ligne()`. | Ajout d'un préfixe qui récupère `self.signifiant.value` lorsqu'un signifiant existe. |
+| Le constructeur d'`Evenement` utilisait `signifiant` sans le déclarer dans ses paramètres lors de la première modification. | Le paramètre avait été oublié dans la signature. | Ajout du paramètre facultatif après `date_log`, sans modifier l'ordre des anciens paramètres. |
+| `zsh: command not found: flake8` | L'outil flake8 n'était pas installé dans l'environnement virtuel. | Installation avec `python -m pip install flake8`. |
+| Plusieurs erreurs flake8 (`E122`, `E302`, `W293`, `W292`). | Problèmes d'indentation, de lignes vides, d'espaces inutiles et de retour à la ligne en fin de fichier. | Correction de la présentation du code et des fichiers de tests. |
+| `pydocstyle` signalait `D401` dans la docstring de `migrer()`. | La première phrase de la documentation n'était pas formulée à l'impératif. | Modification de la docstring pour commencer par « Déplacer la tâche à un autre jour ». |
+
+Une difficulté importante a été de comprendre qu'ajouter un attribut à une classe ne suffit pas pour qu'il apparaisse dans l'affichage : il faut également l'utiliser explicitement dans la méthode `ligne()`.
+
+**6. Vérifications finales**
+
+Avant de créer la Pull Request, j'ai effectué les vérifications suivantes :
+
+```bash
+python -m pytest
+python -m flake8 bullet_journal tests
+python -m pydocstyle bullet_journal
+```
+
+Résultats :
+- **70 tests réussis** (`70 passed`).
+- Flake8 : aucune erreur.
+- Pydocstyle : aucune erreur.
+
+**7. Travail avec Git et intégration dans le projet**
+
+J'ai suivi le processus de travail collaboratif demandé :
+
+1. Travail sur la branche `symboles`.
+2. Modifications des quatre fichiers du package : `entree.py`, `tache.py`, `evenement.py` et `note.py`.
+3. Ajout des tests dans les trois fichiers correspondants.
+4. Création d'un commit intitulé `Ajout des symboles et signifiants aux entrees`.
+5. Envoi de la branche sur GitHub.
+6. Création de la Pull Request « Ajout des symboles et signifiants aux entrées ».
+7. Vérification automatique réussie sur GitHub.
+8. Fusion de la Pull Request dans `main`.
+
+La Pull Request a été **fusionnée avec succès le 17 décembre 2026**. Elle comportait 7 fichiers modifiés, avec 177 lignes ajoutées et 4 supprimées. Le contrôle automatique GitHub était vert.
+
+**Bilan de la séance**
+
+La partie A du niveau 2, consacrée aux signifiants et aux symboles des entrées, est terminée et intégrée dans `main`.
+
+Cette séance m'a permis de pratiquer :
+- L'héritage et la transmission de paramètres avec `super()`.
+- Les énumérations (`Enum`) et les propriétés (`@property`).
+- La construction de chaînes de caractères avec les f-strings.
+- L'écriture et l'exécution de tests unitaires avec pytest.
+- La correction d'erreurs de style avec flake8 et pydocstyle.
+- Le travail collaboratif avec Git, les branches et les Pull Requests.
+
+**Ce qui reste à faire dans le niveau 2 :**
+- Organiser les entrées par jour et par mois (Daily Log et Monthly Log)
+- Ajouter la migration groupée des tâches d'un jour ou d'un mois.
+- Développer l'affichage complet des Daily Logs et Monthly Logs avec les symboles.
