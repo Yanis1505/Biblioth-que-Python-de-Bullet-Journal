@@ -6,6 +6,7 @@ import pytest
 
 from bullet_journal.exceptions import DateInvalideError, NomVideError
 from bullet_journal.note import Note
+from bullet_journal.entree import Signifiant
 
 MERCREDI = date(2026, 12, 16)
 
@@ -60,3 +61,27 @@ def test_affichage(note: Note) -> None:
 def test_affichage_sans_description() -> None:
     """Sans description, seul le nom est affiché."""
     assert str(Note("Une idée")) == "Note : Une idée"
+
+
+def test_symbole_note(note: Note) -> None:
+    """Une note affiche le symbole –."""
+    assert note.symbole == "–"
+
+
+def test_ligne_note(note: Note) -> None:
+    """Une note affiche son symbole et son nom."""
+    assert note.ligne() == "– Une idée"
+
+
+def test_ligne_note_prioritaire() -> None:
+    """Une note prioritaire affiche le signifiant *."""
+    note = Note("Une idée", signifiant=Signifiant.PRIORITE)
+
+    assert note.ligne() == "* – Une idée"
+
+
+def test_ligne_note_idee() -> None:
+    """Une note associée à une idée affiche le signifiant !."""
+    note = Note("Une idée", signifiant=Signifiant.IDEE)
+
+    assert note.ligne() == "! – Une idée"

@@ -6,6 +6,7 @@ import pytest
 
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import DateInvalideError, NomVideError
+from bullet_journal.entree import Signifiant
 
 MERCREDI = date(2026, 12, 16)
 NOEL = date(2026, 12, 25)
@@ -72,3 +73,35 @@ def test_affichage_sans_heure() -> None:
     reunion = Evenement("Réunion", "Avec le groupe", NOEL)
 
     assert str(reunion) == "Événement : Réunion - Avec le groupe (25/12/2026)"
+
+
+def test_symbole_evenement(reunion: Evenement) -> None:
+    """Un événement affiche le symbole ○."""
+    assert reunion.symbole == "○"
+
+
+def test_ligne_evenement(reunion: Evenement) -> None:
+    """Un événement affiche son symbole et son nom."""
+    assert reunion.ligne() == "○ Réunion"
+
+
+def test_ligne_evenement_prioritaire() -> None:
+    """Un événement prioritaire affiche le signifiant *."""
+    evenement = Evenement(
+        "Réunion",
+        "Avec le groupe",
+        NOEL,
+        signifiant=Signifiant.PRIORITE,
+    )
+    assert evenement.ligne() == "* ○ Réunion"
+
+
+def test_ligne_evenement_idee() -> None:
+    """Un événement associé à une idée affiche le signifiant !."""
+    evenement = Evenement(
+        "Réunion",
+        "Avec le groupe",
+        NOEL,
+        signifiant=Signifiant.IDEE,
+    )
+    assert evenement.ligne() == "! ○ Réunion"
