@@ -1,7 +1,8 @@
 """Démonstration de la bibliothèque Bullet Journal."""
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
+from bullet_journal.entree import Signifiant
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import BulletJournalError
 from bullet_journal.journal import Journal
@@ -12,40 +13,59 @@ from bullet_journal.tache import Tache
 configurer_logs()
 
 journal = Journal()
+aujourd_hui = date.today()
+demain = aujourd_hui + timedelta(days=1)
 
-reviser = Tache("Réviser Python", "Apprendre la POO")
+reviser = Tache(
+    "Réviser Python", "Apprendre la POO", signifiant=Signifiant.PRIORITE
+)
 courses = Tache("Faire les courses", "Acheter du pain")
 sport = Tache("Aller courir", "30 minutes")
-reunion = Evenement("Réunion", "Réunion avec le groupe", date(2026, 12, 10))
-note = Note("Penser à terminer le projet")
+menage = Tache("Ranger la chambre", "Avant le week-end")
+appel = Tache("Appeler mamie", "Pour les fêtes")
+reunion = Evenement("Réunion", "Avec le groupe", aujourd_hui, time(14, 30))
+note = Note("Penser à terminer le projet", signifiant=Signifiant.IDEE)
 
-for entree in (reviser, courses, sport, reunion, note):
+for entree in (reviser, courses, sport, menage, appel, reunion, note):
     journal.ajouter_entree(entree)
 
+print("===== Niveau 1 : les entrées et les tâches =====")
 print("--- Toutes les entrées ---")
 for entree in journal.lister_entrees():
     print(entree)
 
-print("--- On termine, on reporte et on supprime ---")
+print("--- On termine, on abandonne et on supprime ---")
 reviser.terminer()
-courses.migrer(courses.date_log + timedelta(days=1))
-journal.supprimer_entree(sport.id)
+sport.abandonner()
+journal.supprimer_entree(appel.id)
 
 print("--- Tâches en cours ---")
 for tache in journal.lister_taches_en_cours():
     print(tache)
 
-aujourd_hui = date.today()
-print(f"--- Daily Log du {aujourd_hui.strftime('%d/%m/%Y')} ---")
-for entree in journal.entrees_du_jour(aujourd_hui):
-    print(entree)
+print()
+print("===== Niveau 2 : la méthode Bullet Journal =====")
+print("--- Daily Log d'aujourd'hui, avec les symboles ---")
+print(journal.afficher_jour(aujourd_hui))
 
-print(f"--- Monthly Log de {aujourd_hui.strftime('%m/%Y')} ---")
-for entree in journal.entrees_du_mois(aujourd_hui.year, aujourd_hui.month):
-    print(entree)
+print("--- Fin de journée : on migre les tâches en cours à demain ---")
+migrees = journal.migrer_taches_du_jour(aujourd_hui, demain)
+print(f"{len(migrees)} tâche(s) migrée(s)")
+print()
+print(journal.afficher_jour(aujourd_hui))
+print()
+print(journal.afficher_jour(demain))
 
-print("--- Exemple d'erreur ---")
+print("--- Monthly Log du mois ---")
+print(journal.afficher_mois(aujourd_hui.year, aujourd_hui.month))
+
+print()
+print("===== Exemples d'erreurs =====")
 try:
     reviser.abandonner()
+except BulletJournalError as erreur:
+    print("Erreur :", erreur)
+try:
+    journal.migrer_entree(note.id, demain)
 except BulletJournalError as erreur:
     print("Erreur :", erreur)
