@@ -2,7 +2,7 @@
 
 **Groupe** : Yanis, Adam et Naim
 **Langage** : Python 3.11
-**Réalisé** : niveau 1 (le socle) et niveau 2 (la méthode Bullet Journal)
+**Réalisé** : niveau 1 (le socle), niveau 2 (la méthode Bullet Journal) et deux parties du niveau 3 (bonus)
 
 ## Sommaire
 
@@ -92,10 +92,12 @@ Bullet-Journal/
 │   ├── note.py              # les notes
 │   ├── journal.py           # le journal : ranger, retrouver, afficher, migrer
 │   ├── exceptions.py        # nos erreurs personnalisées
+│   ├── export.py            # l'export en Markdown
 │   └── logs.py              # la configuration des fichiers de logs
 ├── tests/                   # un fichier de tests par partie
 ├── logs/                    # debug.log et erreurs.log
-├── docs/images/             # les captures d'écran de ce README
+├── docs/                    # les captures d'écran et un exemple d'export
+├── exports/                 # les fichiers Markdown créés par la démonstration
 ├── .github/workflows/ci.yml # la vérification automatique sur GitHub
 ├── main.py                  # la démonstration
 ├── requirements.txt         # les outils à installer
@@ -147,6 +149,11 @@ flowchart LR
 - 🔣 **L'affichage avec les symboles** : `•` à faire, `×` terminée, `>` migrée, `<` planifiée, nom barré si abandonnée, `○` événement, `–` note.
 - ➡️ **La migration** de toutes les tâches en cours d'un jour vers un autre, ou d'un mois vers le suivant.
 
+### Niveau 3 (bonus)
+
+- 📄 **L'export en Markdown** : un Daily Log ou un Monthly Log est enregistré dans un fichier `.md`, avec les symboles. Une tâche abandonnée y est barrée. Voir l'[exemple de fichier exporté](docs/exemple-export.md).
+- 🧪 **Des tests qui couvrent plus de 90 % du code** : 99 % aujourd'hui, mesuré avec l'outil coverage. GitHub le vérifie à chaque envoi, et refuse le code si on passe sous 90 %.
+
 Exemple de Daily Log affiché par la bibliothèque :
 
 ```text
@@ -163,19 +170,19 @@ Exemple de Daily Log affiché par la bibliothèque :
 
 ### La démonstration (`python main.py`)
 
-Elle crée des entrées, termine, abandonne et supprime des tâches, puis affiche le Daily Log avec les symboles. Elle migre ensuite les tâches non faites au lendemain et affiche le Monthly Log. Elle se termine sur deux erreurs volontaires.
+Elle crée des entrées, termine, abandonne et supprime des tâches, puis affiche le Daily Log avec les symboles. Elle migre ensuite les tâches non faites au lendemain, affiche le Monthly Log et l'enregistre en Markdown. Elle se termine sur deux erreurs volontaires.
 
 ![Démonstration de la bibliothèque](docs/images/demo.png)
 
 ### Les tests et les vérifications
 
-100 tests réussis. flake8 (PEP 8) et pydocstyle (docstrings) n'affichent rien : aucune remarque.
+119 tests réussis. flake8 (PEP 8) et pydocstyle (docstrings) n'affichent rien : aucune remarque.
 
 ![Tests et vérifications](docs/images/tests.png)
 
-### La couverture des tests
+### La couverture des tests (niveau 3)
 
-Les tests exécutent 99 % des lignes de la bibliothèque.
+Les tests exécutent 99 % des lignes de la bibliothèque. Le sujet demande plus de 90 %.
 
 ![Couverture des tests](docs/images/couverture.png)
 
@@ -336,6 +343,7 @@ Toutes nos erreurs héritent de `BulletJournalError`. Un seul `except BulletJour
 | **Des énumérations (`Enum`)** | `StatutTache` et `Signifiant` listent les seules valeurs possibles : une faute de frappe est signalée tout de suite. |
 | **De vraies dates** | Une date écrite en texte (`"2026-12-25"`) est refusée. Avec de vraies dates, Python peut comparer et trier les jours. |
 | **Une migration « tout ou rien »** | La date est vérifiée avant de déplacer la moindre tâche. Une erreur ne laisse jamais le journal à moitié migré. |
+| **Échapper les signes du Markdown** | Dans un fichier Markdown, `*` en début de ligne crée une liste et `>` une citation. On met une barre oblique devant (`\*`, `\>`) pour que les symboles s'affichent tels quels. |
 | **Seules les tâches se migrent** | Une note n'a pas de méthode `migrer()`. Demander au journal de migrer une note donne une `TransitionInterditeError`. |
 | **Des logs discrets** | Une bibliothèque n'écrit rien tant que le programme ne l'a pas demandé : il faut appeler `configurer_logs()`. |
 
@@ -365,6 +373,8 @@ python -m pip install -r requirements.txt
 
 python main.py                    # la démonstration
 python -m pytest                  # les tests
+python -m coverage run -m pytest  # les tests, en mesurant la couverture
+python -m coverage report         # le résultat : plus de 90 % demandé
 ```
 
 Avec Anaconda, les deux premières lignes sont remplacées par :
@@ -391,13 +401,16 @@ print(journal.afficher_jour(date(2026, 12, 14)))   # 14/12/2026
                                                    # * • Réviser
 journal.migrer_taches_du_jour(date(2026, 12, 14), date(2026, 12, 15))
 print(reviser.statut.value)                         # migrée
+
+from bullet_journal.export import exporter_mois
+exporter_mois(journal, 2026, 12, "exports/decembre.md")   # fichier Markdown
 ```
 
 ---
 
 ## 10. Bilan
 
-Les niveaux 1 et 2 sont faits, testés et documentés. Le projet nous a fait pratiquer :
+Les niveaux 1 et 2 sont faits, testés et documentés, ainsi que deux parties du niveau 3 : l'export en Markdown et une couverture des tests au-dessus de 90 %. Le projet nous a fait pratiquer :
 
 - **la programmation orientée objet** : classe abstraite, héritage, polymorphisme, encapsulation, énumérations ;
 - **la qualité** : tests unitaires, PEP 8, docstrings, type hints, logs, exceptions personnalisées ;

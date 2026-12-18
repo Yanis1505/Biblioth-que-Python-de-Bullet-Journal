@@ -14,3 +14,6 @@ __pycache__/
 .pytest_cache/
 htmlcov/
 .coverage
+
+# Fichiers Markdown créés par la démonstration (python main.py)
+exports/
