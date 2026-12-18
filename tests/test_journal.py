@@ -5,10 +5,14 @@ from datetime import date, datetime, timedelta
 import pytest
 
 from bullet_journal.evenement import Evenement
-from bullet_journal.exceptions import DateInvalideError, EntreeIntrouvableError
+from bullet_journal.exceptions import (
+    DateInvalideError,
+    EntreeIntrouvableError,
+    TransitionInterditeError,
+)
 from bullet_journal.journal import Journal
 from bullet_journal.note import Note
-from bullet_journal.tache import Tache
+from bullet_journal.tache import StatutTache, Tache
 
 LUNDI = date(2026, 12, 14)
 MARDI = date(2026, 12, 15)
@@ -143,3 +147,124 @@ def test_mois_invalide_refuse(journal: Journal, mois: int) -> None:
     """Un mois doit être entre 1 et 12."""
     with pytest.raises(DateInvalideError):
         journal.entrees_du_mois(2026, mois)
+
+
+def test_migrer_entree(journal: Journal) -> None:
+    """On peut migrer une tâche du journal grâce à son identifiant."""
+    tache = Tache("Réviser", "Apprendre Python", LUNDI)
+    journal.ajouter_entree(tache)
+
+    assert journal.migrer_entree(tache.id, MARDI) is tache
+    assert tache.statut == StatutTache.MIGREE
+    assert tache.date_log == MARDI
+
+
+@pytest.mark.parametrize(
+    "entree",
+    [
+        Note("Une idée", date_log=LUNDI),
+        Evenement("Réunion", "Groupe", NOEL, date_log=LUNDI),
+    ],
+)
+def test_migrer_une_note_ou_un_evenement_refuse(
+    journal: Journal, entree: Note | Evenement
+) -> None:
+    """Seules les tâches se migrent : l'entrée ne bouge pas."""
+    journal.ajouter_entree(entree)
+
+    with pytest.raises(TransitionInterditeError):
+        journal.migrer_entree(entree.id, MARDI)
+
+    assert entree.date_log == LUNDI
+
+
+def test_migrer_taches_du_jour(journal: Journal) -> None:
+    """Seules les tâches en cours de ce jour sont migrées."""
+    a_faire = Tache("Réviser", "Apprendre Python", LUNDI)
+    deja_migree = Tache("Courses", "Pain", date(2026, 12, 13))
+    deja_migree.migrer(LUNDI)
+    terminee = Tache("Ménage", "Cuisine", LUNDI)
+    terminee.terminer()
+    abandonnee = Tache("Sport", "Courir", LUNDI)
+    abandonnee.abandonner()
+    autre_jour = Tache("Lire", "Un livre", date(2026, 12, 10))
+    idee = Note("Une idée", date_log=LUNDI)
+    reunion = Evenement("Réunion", "Groupe", NOEL, date_log=LUNDI)
+    for entree in (
+        a_faire, deja_migree, terminee, abandonnee, autre_jour, idee, reunion
+    ):
+        journal.ajouter_entree(entree)
+
+    migrees = journal.migrer_taches_du_jour(LUNDI, MARDI)
+
+    assert migrees == [a_faire, deja_migree]
+    assert journal.entrees_du_jour(MARDI) == [a_faire, deja_migree]
+    restees = [terminee, abandonnee, idee, reunion]
+    assert journal.entrees_du_jour(LUNDI) == restees
+    assert autre_jour.date_log == date(2026, 12, 10)
+
+
+def test_migrer_un_jour_sans_tache(journal: Journal) -> None:
+    """Un jour sans tâche en cours ne migre rien."""
+    journal.ajouter_entree(Note("Une idée", date_log=LUNDI))
+
+    assert journal.migrer_taches_du_jour(LUNDI, MARDI) == []
+
+
+@pytest.mark.parametrize("nouveau_jour", [LUNDI, date(2026, 12, 13)])
+def test_migrer_vers_le_meme_jour_ou_avant_refuse(
+    journal: Journal, nouveau_jour: date
+) -> None:
+    """Le nouveau jour doit être après l'ancien : aucune tâche ne bouge."""
+    tache = Tache("Réviser", "Apprendre Python", LUNDI)
+    journal.ajouter_entree(tache)
+
+    with pytest.raises(DateInvalideError):
+        journal.migrer_taches_du_jour(LUNDI, nouveau_jour)
+
+    assert tache.date_log == LUNDI
+    assert tache.statut == StatutTache.A_FAIRE
+
+
+@pytest.mark.parametrize("valeur", ["2026-12-15", datetime(2026, 12, 15)])
+def test_migrer_vers_un_jour_invalide_refuse(
+    journal: Journal, valeur: object
+) -> None:
+    """Le nouveau jour doit être une vraie date."""
+    with pytest.raises(DateInvalideError):
+        journal.migrer_taches_du_jour(LUNDI, valeur)
+
+
+def test_migrer_taches_du_mois(journal: Journal) -> None:
+    """Les tâches en cours du mois passent au 1er du mois suivant."""
+    debut = Tache("Réviser", "Apprendre Python", date(2026, 11, 3))
+    fin = Tache("Courses", "Pain", date(2026, 11, 30))
+    terminee = Tache("Ménage", "Cuisine", date(2026, 11, 5))
+    terminee.terminer()
+    decembre = Tache("Cadeaux", "Pour Noël", LUNDI)
+    for entree in (debut, fin, terminee, decembre):
+        journal.ajouter_entree(entree)
+
+    migrees = journal.migrer_taches_du_mois(2026, 11)
+
+    assert migrees == [debut, fin]
+    assert debut.date_log == fin.date_log == date(2026, 12, 1)
+    assert terminee.date_log == date(2026, 11, 5)
+    assert decembre.date_log == LUNDI
+
+
+def test_migrer_decembre_passe_a_janvier(journal: Journal) -> None:
+    """Après décembre vient janvier de l'année suivante."""
+    tache = Tache("Réviser", "Apprendre Python", LUNDI)
+    journal.ajouter_entree(tache)
+
+    journal.migrer_taches_du_mois(2026, 12)
+
+    assert tache.date_log == date(2027, 1, 1)
+
+
+@pytest.mark.parametrize("mois", [0, 13])
+def test_migrer_un_mois_invalide_refuse(journal: Journal, mois: int) -> None:
+    """Un mois doit être entre 1 et 12."""
+    with pytest.raises(DateInvalideError):
+        journal.migrer_taches_du_mois(2026, mois)

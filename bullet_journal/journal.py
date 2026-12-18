@@ -1,10 +1,15 @@
 """Le journal, qui contient toutes les entrées."""
 
 import logging
+from collections.abc import Iterable
 from datetime import date
 
 from .entree import Entree, valider_date
-from .exceptions import DateInvalideError, EntreeIntrouvableError
+from .exceptions import (
+    DateInvalideError,
+    EntreeIntrouvableError,
+    TransitionInterditeError,
+)
 from .tache import Tache
 
 logger = logging.getLogger(__name__)
@@ -49,11 +54,7 @@ class Journal:
 
     def lister_taches_en_cours(self) -> list[Tache]:
         """Renvoie les tâches ni terminées ni abandonnées."""
-        return [
-            entree
-            for entree in self._entrees.values()
-            if isinstance(entree, Tache) and entree.est_en_cours
-        ]
+        return self._garder_taches_en_cours(self._entrees.values())
 
     def entrees_du_jour(self, jour: date) -> list[Entree]:
         """Renvoie les entrées rangées à ce jour (Daily Log)."""
@@ -76,3 +77,72 @@ class Journal:
         # Dans un mois, on range les entrées par jour. Le tri garde l'ordre
         # d'ajout pour les entrées d'un même jour.
         return sorted(du_mois, key=lambda entree: entree.date_log)
+
+    def migrer_entree(self, identifiant: str, nouvelle_date: date) -> Tache:
+        """Migre une tâche du journal vers un autre jour.
+
+        Seules les tâches se migrent : demander de migrer une note ou un
+        événement est une transition interdite.
+        """
+        entree = self.trouver_entree(identifiant)
+        if not isinstance(entree, Tache):
+            raise TransitionInterditeError(
+                f"Seules les tâches se migrent, pas « {entree.nom} »"
+            )
+        entree.migrer(nouvelle_date)
+        return entree
+
+    def migrer_taches_du_jour(
+        self, jour: date, nouveau_jour: date
+    ) -> list[Tache]:
+        """Migre toutes les tâches en cours d'un jour vers un autre jour.
+
+        Returns:
+            Les tâches migrées. Les tâches terminées ou abandonnées, les
+            événements et les notes restent à leur place.
+        """
+        valider_date(nouveau_jour)
+        taches = self._garder_taches_en_cours(self.entrees_du_jour(jour))
+        # On vérifie la date avant de toucher aux tâches : soit elles sont
+        # toutes migrées, soit aucune.
+        if nouveau_jour <= jour:
+            raise DateInvalideError("Le nouveau jour doit être après l'ancien")
+        for tache in taches:
+            tache.migrer(nouveau_jour)
+        logger.info(
+            f"Migration du {jour.strftime('%d/%m/%Y')} au "
+            f"{nouveau_jour.strftime('%d/%m/%Y')} : {len(taches)} tâche(s)"
+        )
+        return taches
+
+    def migrer_taches_du_mois(self, annee: int, mois: int) -> list[Tache]:
+        """Migre toutes les tâches en cours d'un mois au 1er du mois suivant.
+
+        Returns:
+            Les tâches migrées.
+        """
+        taches = self._garder_taches_en_cours(
+            self.entrees_du_mois(annee, mois)
+        )
+        # Après décembre (12), on passe à janvier (1) de l'année suivante.
+        if mois == 12:
+            premier_jour_suivant = date(annee + 1, 1, 1)
+        else:
+            premier_jour_suivant = date(annee, mois + 1, 1)
+        for tache in taches:
+            tache.migrer(premier_jour_suivant)
+        logger.info(
+            f"Migration du mois {mois:02d}/{annee} au "
+            f"{premier_jour_suivant.strftime('%d/%m/%Y')} : "
+            f"{len(taches)} tâche(s)"
+        )
+        return taches
+
+    @staticmethod
+    def _garder_taches_en_cours(entrees: Iterable[Entree]) -> list[Tache]:
+        """Garde seulement les tâches ni terminées ni abandonnées."""
+        return [
+            entree
+            for entree in entrees
+            if isinstance(entree, Tache) and entree.est_en_cours
+        ]

@@ -111,3 +111,16 @@ def test_ajouter_autre_chose_est_note(dossier: Path) -> None:
         Journal().ajouter_entree("Réviser")
 
     assert "Ajout refusé" in lire(dossier / "erreurs.log")
+
+
+def test_la_migration_de_toutes_les_taches_est_notee(dossier: Path) -> None:
+    """La migration d'un jour ou d'un mois laisse un résumé dans les logs."""
+    journal = Journal()
+    journal.ajouter_entree(Tache("Réviser", "Python", date(2026, 12, 14)))
+
+    journal.migrer_taches_du_jour(date(2026, 12, 14), date(2026, 12, 15))
+    journal.migrer_taches_du_mois(2026, 12)
+
+    debug = lire(dossier / "debug.log")
+    assert "Migration du 14/12/2026 au 15/12/2026 : 1 tâche(s)" in debug
+    assert "Migration du mois 12/2026 au 01/01/2027 : 1 tâche(s)" in debug
