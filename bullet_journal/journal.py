@@ -14,6 +14,12 @@ from .tache import Tache
 
 logger = logging.getLogger(__name__)
 
+NOMS_DES_MOIS = (
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet",
+    "Août", "Septembre", "Octobre", "Novembre", "Décembre",
+)
+RIEN_DE_NOTE = "(rien de noté)"
+
 
 class Journal:
     """Le carnet dans lequel on range les entrées."""
@@ -146,3 +152,33 @@ class Journal:
             for entree in entrees
             if isinstance(entree, Tache) and entree.est_en_cours
         ]
+
+    def afficher_jour(self, jour: date) -> str:
+        """Renvoie le texte du Daily Log : la date, puis une ligne par entrée.
+
+        Exemple::
+
+            16/12/2026
+            * • Réviser
+            ○ Réunion (25/12/2026 à 14h30)
+        """
+        lignes = [entree.ligne() for entree in self.entrees_du_jour(jour)]
+        if not lignes:
+            lignes = [RIEN_DE_NOTE]
+        return "\n".join([jour.strftime("%d/%m/%Y")] + lignes)
+
+    def afficher_mois(self, annee: int, mois: int) -> str:
+        """Renvoie le texte du Monthly Log : le mois, puis chaque jour noté."""
+        entrees = self.entrees_du_mois(annee, mois)
+        titre = f"{NOMS_DES_MOIS[mois - 1]} {annee}"
+        if not entrees:
+            return f"{titre}\n{RIEN_DE_NOTE}"
+        # Les entrées sont déjà rangées par jour : on garde chaque jour une
+        # seule fois, dans cet ordre, et on affiche son Daily Log.
+        blocs = [titre]
+        jours_deja_vus = []
+        for entree in entrees:
+            if entree.date_log not in jours_deja_vus:
+                jours_deja_vus.append(entree.date_log)
+                blocs.append(self.afficher_jour(entree.date_log))
+        return "\n\n".join(blocs)

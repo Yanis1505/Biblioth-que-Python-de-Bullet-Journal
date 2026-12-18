@@ -39,13 +39,16 @@ class Evenement(Entree):
         return "○"
 
     def ligne(self) -> str:
-        """Renvoie la ligne de l'événement avec son signifiant."""
-        prefixe = f"{self.signifiant.value} " if self.signifiant else ""
-        return f"{prefixe}{self.symbole} {self.nom}"
+        """Renvoie la ligne du log, avec la date et l'heure éventuelle."""
+        return f"{super().ligne()} ({self._quand()})"
 
-    def __str__(self) -> str:
-        """Renvoie le texte à afficher, avec la date et l'heure éventuelle."""
+    def _quand(self) -> str:
+        """Renvoie la date de l'événement, et son heure si elle existe."""
         quand = self.date_evenement.strftime("%d/%m/%Y")
         if self.heure is not None:
             quand += self.heure.strftime(" à %Hh%M")
-        return f"Événement : {self.nom} - {self.description} ({quand})"
+        return quand
+
+    def __str__(self) -> str:
+        """Renvoie le texte à afficher, avec la date et l'heure éventuelle."""
+        return f"Événement : {self.nom} - {self.description} ({self._quand()})"

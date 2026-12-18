@@ -107,12 +107,9 @@ class Tache(Entree):
 
     def ligne(self) -> str:
         """Renvoie la ligne de la tâche avec son symbole et son signifiant."""
-        prefixe = ""
-
-        if self.signifiant is not None:
-            prefixe = f"{self.signifiant.value} "
-
         if self.statut == StatutTache.ABANDONNEE:
-            return f"{prefixe}\033[9m{self.nom}\033[0m"
-
-        return f"{prefixe}{self.symbole} {self.nom}"
+            # Une tâche abandonnée n'a pas de symbole : son nom est barré.
+            # \033[9m commence le texte barré dans le terminal, \033[0m
+            # le termine.
+            return f"{self._prefixe()}\033[9m{self.nom}\033[0m"
+        return super().ligne()
