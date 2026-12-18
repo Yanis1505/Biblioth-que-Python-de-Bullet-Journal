@@ -81,8 +81,8 @@ def test_symbole_evenement(reunion: Evenement) -> None:
 
 
 def test_ligne_evenement(reunion: Evenement) -> None:
-    """Un événement affiche son symbole et son nom."""
-    assert reunion.ligne() == "○ Réunion"
+    """Un événement affiche son symbole, son nom, sa date et son heure."""
+    assert reunion.ligne() == "○ Réunion (25/12/2026 à 14h30)"
 
 
 def test_ligne_evenement_prioritaire() -> None:
@@ -93,7 +93,7 @@ def test_ligne_evenement_prioritaire() -> None:
         NOEL,
         signifiant=Signifiant.PRIORITE,
     )
-    assert evenement.ligne() == "* ○ Réunion"
+    assert evenement.ligne() == "* ○ Réunion (25/12/2026)"
 
 
 def test_ligne_evenement_idee() -> None:
@@ -104,4 +104,4 @@ def test_ligne_evenement_idee() -> None:
         NOEL,
         signifiant=Signifiant.IDEE,
     )
-    assert evenement.ligne() == "! ○ Réunion"
+    assert evenement.ligne() == "! ○ Réunion (25/12/2026)"

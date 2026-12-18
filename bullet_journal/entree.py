@@ -67,3 +67,22 @@ class Entree(ABC):
     @abstractmethod
     def __str__(self) -> str:
         """Renvoie le texte à afficher pour cette entrée."""
+
+    @property
+    @abstractmethod
+    def symbole(self) -> str:
+        """Renvoie le symbole du Bullet Journal pour cette entrée."""
+
+    def ligne(self) -> str:
+        """Renvoie la ligne du log : signifiant éventuel, symbole et nom.
+
+        Chaque sorte d'entrée donne son propre symbole : la même méthode
+        affiche donc • pour une tâche, ○ pour un événement, – pour une note.
+        """
+        return f"{self._prefixe()}{self.symbole} {self.nom}"
+
+    def _prefixe(self) -> str:
+        """Renvoie le signifiant suivi d'une espace, ou rien."""
+        if self.signifiant is None:
+            return ""
+        return f"{self.signifiant.value} "

@@ -1,9 +1,10 @@
 """Tests de la classe Journal."""
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
 
+from bullet_journal.entree import Signifiant
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import (
     DateInvalideError,
@@ -16,6 +17,7 @@ from bullet_journal.tache import StatutTache, Tache
 
 LUNDI = date(2026, 12, 14)
 MARDI = date(2026, 12, 15)
+MERCREDI = date(2026, 12, 16)
 NOEL = date(2026, 12, 25)
 
 
@@ -268,3 +270,75 @@ def test_migrer_un_mois_invalide_refuse(journal: Journal, mois: int) -> None:
     """Un mois doit être entre 1 et 12."""
     with pytest.raises(DateInvalideError):
         journal.migrer_taches_du_mois(2026, mois)
+
+
+def test_afficher_jour(journal: Journal) -> None:
+    """Le Daily Log montre la date, puis une ligne par entrée du jour."""
+    reviser = Tache("Réviser", "Python", MERCREDI, Signifiant.PRIORITE)
+    courses = Tache("Faire les courses", "Pain", MERCREDI)
+    courses.terminer()
+    reunion = Evenement("Réunion", "Groupe", NOEL, time(14, 30), MERCREDI)
+    idee = Note("Une idée", date_log=MERCREDI, signifiant=Signifiant.IDEE)
+    for entree in (reviser, courses, reunion, idee, Tache("Lire", "", LUNDI)):
+        journal.ajouter_entree(entree)
+
+    assert journal.afficher_jour(MERCREDI) == (
+        "16/12/2026\n"
+        "* • Réviser\n"
+        "× Faire les courses\n"
+        "○ Réunion (25/12/2026 à 14h30)\n"
+        "! – Une idée"
+    )
+
+
+def test_afficher_jour_tache_abandonnee_barree(journal: Journal) -> None:
+    """Une tâche abandonnée apparaît barrée dans le Daily Log."""
+    tache = Tache("Sport", "Courir", LUNDI)
+    tache.abandonner()
+    journal.ajouter_entree(tache)
+
+    assert journal.afficher_jour(LUNDI) == "14/12/2026\n\033[9mSport\033[0m"
+
+
+def test_afficher_jour_vide(journal: Journal) -> None:
+    """Un jour où rien n'est noté le dit clairement."""
+    assert journal.afficher_jour(LUNDI) == "14/12/2026\n(rien de noté)"
+
+
+def test_afficher_jour_invalide_refuse(journal: Journal) -> None:
+    """Le jour doit être une vraie date."""
+    with pytest.raises(DateInvalideError):
+        journal.afficher_jour("2026-12-14")
+
+
+def test_afficher_mois(journal: Journal) -> None:
+    """Le Monthly Log montre le mois, puis chaque jour noté, dans l'ordre."""
+    noel = Tache("Cadeaux", "Pour Noël", date(2026, 12, 24))
+    lundi = Tache("Réviser", "Python", LUNDI)
+    idee = Note("Une idée", date_log=LUNDI)
+    janvier = Tache("Soldes", "Vêtements", date(2027, 1, 10))
+    for entree in (noel, lundi, idee, janvier):
+        journal.ajouter_entree(entree)
+
+    assert journal.afficher_mois(2026, 12) == (
+        "Décembre 2026\n"
+        "\n"
+        "14/12/2026\n"
+        "• Réviser\n"
+        "– Une idée\n"
+        "\n"
+        "24/12/2026\n"
+        "• Cadeaux"
+    )
+
+
+def test_afficher_mois_vide(journal: Journal) -> None:
+    """Un mois où rien n'est noté le dit clairement."""
+    assert journal.afficher_mois(2027, 2) == "Février 2027\n(rien de noté)"
+
+
+@pytest.mark.parametrize("mois", [0, 13])
+def test_afficher_mois_invalide_refuse(journal: Journal, mois: int) -> None:
+    """Un mois doit être entre 1 et 12."""
+    with pytest.raises(DateInvalideError):
+        journal.afficher_mois(2026, mois)
