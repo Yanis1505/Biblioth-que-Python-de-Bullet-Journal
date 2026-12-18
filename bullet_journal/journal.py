@@ -73,6 +73,11 @@ class Journal:
 
     def entrees_du_mois(self, annee: int, mois: int) -> list[Entree]:
         """Renvoie les entrées rangées dans ce mois (Monthly Log)."""
+        if not isinstance(annee, int) or not isinstance(mois, int):
+            raise DateInvalideError(
+                "L'année et le mois doivent être des nombres, "
+                "par exemple 2026 et 12"
+            )
         if not 1 <= mois <= 12:
             raise DateInvalideError("Le mois doit être entre 1 et 12")
         du_mois = [

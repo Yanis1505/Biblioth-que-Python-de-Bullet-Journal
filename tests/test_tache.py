@@ -1,10 +1,10 @@
 """Tests de la classe Tache."""
 
 from datetime import date, datetime
-from bullet_journal.entree import Signifiant
 
 import pytest
 
+from bullet_journal.entree import Signifiant
 from bullet_journal.exceptions import (
     DateInvalideError,
     NomVideError,

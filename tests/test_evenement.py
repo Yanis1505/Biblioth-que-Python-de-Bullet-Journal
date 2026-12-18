@@ -4,9 +4,9 @@ from datetime import date, datetime, time
 
 import pytest
 
+from bullet_journal.entree import Signifiant
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import DateInvalideError, NomVideError
-from bullet_journal.entree import Signifiant
 
 MERCREDI = date(2026, 12, 16)
 NOEL = date(2026, 12, 25)

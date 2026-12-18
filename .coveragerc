@@ -1,0 +1,8 @@
+# Réglages de coverage, l'outil qui mesure la part du code exécutée par les
+# tests. Le niveau 3 du sujet demande plus de 90 %.
+[run]
+source = bullet_journal
+
+[report]
+fail_under = 90
+show_missing = true
