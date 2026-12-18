@@ -23,6 +23,11 @@ jobs:
       - name: Lancer les tests (pytest)
         run: python -m pytest
 
+      - name: Vérifier que les tests couvrent plus de 90 % du code (coverage)
+        run: |
+          python -m coverage run -m pytest
+          python -m coverage report
+
       - name: Vérifier la présentation du code, PEP 8 (flake8)
         run: python -m flake8 bullet_journal tests main.py
 

@@ -151,6 +151,21 @@ def test_mois_invalide_refuse(journal: Journal, mois: int) -> None:
         journal.entrees_du_mois(2026, mois)
 
 
+@pytest.mark.parametrize(
+    "methode",
+    ["entrees_du_mois", "afficher_mois", "migrer_taches_du_mois"],
+)
+@pytest.mark.parametrize("annee, mois", [("2026", 12), (2026, "12")])
+def test_annee_ou_mois_en_texte_refuse(
+    journal: Journal, methode: str, annee: object, mois: object
+) -> None:
+    """Une année ou un mois écrits en texte donnent une erreur claire."""
+    journal.ajouter_entree(Tache("Réviser", "Python", LUNDI))
+
+    with pytest.raises(DateInvalideError):
+        getattr(journal, methode)(annee, mois)
+
+
 def test_migrer_entree(journal: Journal) -> None:
     """On peut migrer une tâche du journal grâce à son identifiant."""
     tache = Tache("Réviser", "Apprendre Python", LUNDI)

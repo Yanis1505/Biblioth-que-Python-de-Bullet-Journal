@@ -1,4 +1,4 @@
-# Rapport final – Bibliothèque Python de Bullet Journal
+# Bibliothèque Python de Bullet Journal
 
 **Groupe** : Yanis, Adam et Naim
 **Langage** : Python 3.11
@@ -95,9 +95,11 @@ Bullet-Journal/
 │   └── logs.py              # la configuration des fichiers de logs
 ├── tests/                   # un fichier de tests par partie
 ├── logs/                    # debug.log et erreurs.log
+├── docs/images/             # les captures d'écran de ce README
 ├── .github/workflows/ci.yml # la vérification automatique sur GitHub
 ├── main.py                  # la démonstration
 ├── requirements.txt         # les outils à installer
+├── .coveragerc              # les réglages de la mesure de couverture
 └── README.md                # la présentation du projet (ce fichier)
 ```
 
@@ -108,7 +110,7 @@ Fixées au lancement du travail en groupe, pour que chacun les suive :
 1. **Une partie = une branche = une Pull Request.** On ne travaille jamais directement sur `main`.
 2. **Avant chaque envoi**, on lance les tests et les vérifications : tout doit passer.
 3. **GitHub vérifie tout seul** chaque envoi (la CI). On ne fusionne que si la coche est verte.
-4. **Chaque séance est racontée** dans un journal de bord, avec une « prochaine étape » pour celui qui reprend.
+4. **Chaque séance a été racontée** dans un journal de bord, avec une « prochaine étape » pour celui qui reprend.
 5. **Un seul style** : noms en français, types et docstrings partout.
 
 ```mermaid
@@ -318,7 +320,7 @@ Toutes nos erreurs héritent de `BulletJournalError`. Un seul `except BulletJour
 | **GitHub Actions** | Vérification automatique à chaque envoi |
 | **VS Code** | Écrire et lancer le code |
 | **venv ou Anaconda** | Un environnement Python 3.11 séparé, avec les mêmes outils pour tous |
-| **pytest, flake8, pydocstyle** | Tests, PEP 8, docstrings |
+| **pytest, flake8, pydocstyle, coverage** | Tests, PEP 8, docstrings, couverture des tests |
 
 ---
 
