@@ -5,6 +5,7 @@ from datetime import date, time, timedelta
 from bullet_journal.entree import Signifiant
 from bullet_journal.evenement import Evenement
 from bullet_journal.exceptions import BulletJournalError
+from bullet_journal.export import exporter_mois
 from bullet_journal.journal import Journal
 from bullet_journal.logs import configurer_logs
 from bullet_journal.note import Note
@@ -58,6 +59,16 @@ print(journal.afficher_jour(demain))
 
 print("--- Monthly Log du mois ---")
 print(journal.afficher_mois(aujourd_hui.year, aujourd_hui.month))
+
+print()
+print("===== Niveau 3 : l'export en Markdown =====")
+chemin = exporter_mois(
+    journal,
+    aujourd_hui.year,
+    aujourd_hui.month,
+    f"exports/monthly-log-{aujourd_hui.strftime('%Y-%m')}.md",
+)
+print(f"Monthly Log enregistré dans {chemin}")
 
 print()
 print("===== Exemples d'erreurs =====")
