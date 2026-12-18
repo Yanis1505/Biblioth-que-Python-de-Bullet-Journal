@@ -4,8 +4,6 @@
 **Langage** : Python 3.11
 **Réalisé** : niveau 1 (le socle) et niveau 2 (la méthode Bullet Journal)
 
-Le [README](README.md) contient notre journal de bord complet, séance par séance. Ce rapport en est la synthèse.
-
 ## Sommaire
 
 1. [Le projet](#1-le-projet)
@@ -15,10 +13,9 @@ Le [README](README.md) contient notre journal de bord complet, séance par séan
 5. [Comment le code est construit](#5-comment-le-code-est-construit)
 6. [Comment on s'est organisés](#6-comment-on-sest-organisés)
 7. [Nos choix techniques](#7-nos-choix-techniques)
-8. [Qualité du code](#8-qualité-du-code)
-9. [Difficultés rencontrées](#9-difficultés-rencontrées)
-10. [Installer et utiliser](#10-installer-et-utiliser)
-11. [Bilan](#11-bilan)
+8. [Difficultés rencontrées](#8-difficultés-rencontrées)
+9. [Installer et utiliser](#9-installer-et-utiliser)
+10. [Bilan](#10-bilan)
 
 ---
 
@@ -84,7 +81,7 @@ classDiagram
     Journal o-- Entree : contient
 ```
 
-### La structure des dossiers
+### L'arborescence du projet (structure des dossiers)
 
 ```text
 Bullet-Journal/
@@ -101,18 +98,18 @@ Bullet-Journal/
 ├── .github/workflows/ci.yml # la vérification automatique sur GitHub
 ├── main.py                  # la démonstration
 ├── requirements.txt         # les outils à installer
-├── README.md                # le journal de bord
+├── README.md                # la présentation du projet
 └── RAPPORT_FINAL.md         # ce rapport
 ```
 
 ### Nos règles de travail
 
-Fixées au lancement du travail en groupe et écrites dans le README pour que chacun les suive :
+Fixées au lancement du travail en groupe, pour que chacun les suive :
 
 1. **Une partie = une branche = une Pull Request.** On ne travaille jamais directement sur `main`.
 2. **Avant chaque envoi**, on lance les tests et les vérifications : tout doit passer.
 3. **GitHub vérifie tout seul** chaque envoi (la CI). On ne fusionne que si la coche est verte.
-4. **Chaque séance est racontée** dans le journal de bord du README, avec une « prochaine étape » pour celui qui reprend.
+4. **Chaque séance est racontée** dans un journal de bord, avec une « prochaine étape » pour celui qui reprend.
 5. **Un seul style** : noms en français, types et docstrings partout.
 
 ```mermaid
@@ -314,21 +311,6 @@ Toutes nos erreurs héritent de `BulletJournalError`. Un seul `except BulletJour
 | **Yanis** | Les outils (`requirements.txt`), le journal de bord, les erreurs personnalisées, les cinq statuts des tâches et leurs règles, la suppression et la liste des tâches en cours, les premiers tests. Au niveau 2 : la migration (partie C), l'affichage d'un log et les finitions. |
 | **Naim** | Les événements, les notes, les logs, la vérification automatique (CI), la documentation et l'installation avec Anaconda, la validation des saisies. Au niveau 2 : le Daily Log et le Monthly Log (partie B). |
 
-### La chronologie
-
-| Date | Qui | Étape | Pull Requests |
-| --- | --- | --- | --- |
-| 5 décembre | Adam | Structure du projet et premières classes | – |
-| 12 décembre | Yanis | Outils, journal de bord, tâches complètes, erreurs, 25 tests | #2, #3 |
-| 15 décembre | Naim | Événements, notes, logs, CI, documentation : **niveau 1 fini** | #4 à #9 |
-| 17 décembre | Naim et Adam | Niveau 2 : Daily et Monthly Log (B), signifiants et symboles (A) | #10 à #12 |
-| 18 décembre | Yanis | Niveau 2 : migration (C), affichage, finitions : **niveau 2 fini** | #13 à #15 |
-
-### Deux façons de travailler
-
-- **Au niveau 1, chacun son tour.** Celui qui reprenait lisait la dernière séance du journal de bord et sa « prochaine étape ».
-- **Au niveau 2, en même temps.** Le travail a été découpé en trois parties indépendantes (A, B, C), une par personne, chacune sur sa branche. Les parties B et C modifiaient le même fichier (`journal.py`) : chacun a ajouté ses méthodes à la fin, et B a été fusionnée en premier pour éviter les conflits.
-
 ### Nos outils
 
 | Outil | À quoi il nous a servi |
@@ -358,43 +340,20 @@ Toutes nos erreurs héritent de `BulletJournalError`. Un seul `except BulletJour
 
 ---
 
-## 8. Qualité du code
-
-| Exigence du sujet | Ce qu'on a fait |
-| --- | --- |
-| Tests unitaires avec pytest | 100 tests, dont ceux du cycle de vie des tâches, de la migration et des cas d'erreur |
-| Couverture | 99 % des lignes exécutées par les tests (mesuré avec `coverage`) |
-| PEP 8 | Vérifié par flake8 : aucune remarque |
-| Docstrings | Sur chaque module, classe et méthode, vérifiées par pydocstyle |
-| Type hints | Sur toutes les fonctions, méthodes et attributs |
-| Exceptions personnalisées | 5 erreurs, toutes notées dans les logs |
-| Logs | `logs/debug.log` (tout) et `logs/erreurs.log` (`ERROR` et `CRITICAL`) |
-| CI | GitHub Actions lance pytest, flake8 et pydocstyle à chaque push |
-
-Les tests des logs écrivent dans un dossier temporaire : lancer les tests ne salit jamais les vrais fichiers de `logs/`.
-
----
-
-## 9. Difficultés rencontrées
+## 8. Difficultés rencontrées
 
 | Difficulté | Solution |
 | --- | --- |
-| Sur Mac, `python3` lançait un vieux Python 3.9, et le code plantait dès le début. | Un environnement Python 3.11 avec Anaconda ou venv, expliqué dans le README. |
+| Sur Mac, `python3` lançait un vieux Python 3.9, et le code plantait dès le début. | Un environnement Python 3.11 avec Anaconda ou venv (voir la partie 9). |
 | flake8 signalait des espaces, des lignes vides et des lignes trop longues. | Corriger la présentation avant chaque envoi. La CI le vérifie aussi. |
 | pydocstyle est fait pour l'anglais et refusait des docstrings françaises correctes. | L'option `--convention=google`, qui retire cette règle. |
 | Deux personnes devaient modifier `journal.py` en même temps. | Chacun ajoute ses méthodes à la fin du fichier, et une partie est fusionnée avant l'autre. |
 | `Tache(None, "x")` donnait un message incompréhensible, et `Tache("a", None)` affichait `Tâche : a - None`. | Une vérification dans `Entree`, qui protège d'un coup les trois sortes d'entrées. |
 | Ajouter le signifiant à une entrée ne suffisait pas à l'afficher. | L'utiliser aussi dans `ligne()`, puis écrire `ligne()` une seule fois dans `Entree`. |
 
-**Limites connues**
-
-- Le journal reste en mémoire : il n'est pas sauvegardé quand le programme s'arrête.
-- Une tâche migrée est **déplacée** vers son nouveau jour. Dans un carnet papier, on la recopierait et l'ancien jour garderait un `>`.
-- Le texte barré d'une tâche abandonnée s'affiche bien dans le terminal de VS Code et sur Mac, mais pas toujours dans une vieille fenêtre PowerShell.
-
 ---
 
-## 10. Installer et utiliser
+## 9. Installer et utiliser
 
 Il faut Python 3.11 ou plus récent.
 
@@ -407,7 +366,12 @@ python main.py                    # la démonstration
 python -m pytest                  # les tests
 ```
 
-Le README détaille aussi l'installation avec Anaconda.
+Avec Anaconda, les deux premières lignes sont remplacées par :
+
+```bash
+conda create -n bujo python=3.11
+conda activate bujo
+```
 
 Exemple d'utilisation :
 
@@ -428,11 +392,9 @@ journal.migrer_taches_du_jour(date(2026, 12, 14), date(2026, 12, 15))
 print(reviser.statut.value)                         # migrée
 ```
 
-Le [README](README.md) donne d'autres exemples : la partie « Utiliser la bibliothèque » pour le niveau 1 et le Daily ou Monthly Log, la séance du 18 décembre pour la migration et l'affichage.
-
 ---
 
-## 11. Bilan
+## 10. Bilan
 
 Les niveaux 1 et 2 sont faits, testés et documentés. Le projet nous a fait pratiquer :
 
