@@ -1,1 +1,2 @@
-2026-12-16 01:12:11,851 - ERROR - bullet_journal.exceptions - TransitionInterditeError : La tâche « Réviser Python » est déjà terminée
+2026-12-18 16:54:59,355 - ERROR - bullet_journal.exceptions - TransitionInterditeError : La tâche « Réviser Python » est déjà terminée
+2026-12-18 16:54:59,355 - ERROR - bullet_journal.exceptions - TransitionInterditeError : Seules les tâches se migrent, pas « Penser à terminer le projet »

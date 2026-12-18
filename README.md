@@ -678,3 +678,83 @@ Cette séance m'a permis de pratiquer :
 - Organiser les entrées par jour et par mois (Daily Log et Monthly Log)
 - Ajouter la migration groupée des tâches d'un jour ou d'un mois.
 - Développer l'affichage complet des Daily Logs et Monthly Logs avec les symboles.
+
+### 18 décembre – Yanis : fin du niveau 2
+
+Avant de commencer, on a tout revérifié sur la dernière version de GitHub. Le travail du 15 et du 17 décembre est correct : les 78 tests réussissent, flake8 et pydocstyle n'affichent rien, et la coche était verte sur GitHub.
+
+Chaque partie a sa propre branche et sa Pull Request, comme prévu.
+
+**1. Partie C : migrer toutes les tâches (`journal.py`)** – branche `migration`
+
+En fin de journée ou de mois, dans un Bullet Journal, on reporte toutes les tâches pas encore faites.
+
+- `migrer_taches_du_jour(jour, nouveau_jour)` reporte toutes les tâches en cours d'un jour. Elle utilise `entrees_du_jour()` de Naim, puis appelle `migrer()` sur chaque tâche.
+- `migrer_taches_du_mois(annee, mois)` les reporte au 1er du mois suivant. Après décembre, on passe à janvier de l'année suivante.
+- `migrer_entree(identifiant, nouvelle_date)` reporte une seule entrée du journal. Pour une note ou un événement, elle donne une `TransitionInterditeError` : c'est l'exemple « migrer une note » du sujet.
+- **Tout ou rien** : la date est vérifiée **avant** de toucher aux tâches. Si le nouveau jour n'est pas après l'ancien, aucune tâche ne bouge, au lieu d'en avoir la moitié déplacée.
+- Seules les tâches **en cours** bougent : les tâches terminées ou abandonnées, les événements et les notes restent à leur jour.
+- Le tri « tâche en cours » est écrit une seule fois (`_garder_taches_en_cours`), et utilisé par `lister_taches_en_cours()` et les deux migrations. Le `_` au début du nom veut dire que la méthode sert seulement à l'intérieur de la classe.
+- Chaque migration laisse un résumé dans les logs : `Migration du 14/12/2026 au 15/12/2026 : 2 tâche(s)`.
+
+```python
+migrees = journal.migrer_taches_du_jour(date(2026, 12, 14), date(2026, 12, 15))
+print(len(migrees))                          # nombre de tâches reportées au 15
+journal.migrer_taches_du_mois(2026, 12)      # reportées au 1er janvier 2027
+journal.migrer_entree(tache.id, date(2026, 12, 20))   # une seule tâche
+```
+
+**2. Étape 2 : afficher un log (`journal.py`)** – branche `affichage`
+
+- `afficher_jour(jour)` renvoie le texte du Daily Log : la date, puis la `ligne()` de chaque entrée.
+- `afficher_mois(annee, mois)` renvoie le nom du mois en français, puis le Daily Log de chaque jour noté.
+- Un jour ou un mois vide affiche `(rien de noté)`, plutôt qu'une page vide qui ferait croire à un bug.
+
+```python
+print(journal.afficher_jour(date(2026, 12, 16)))
+```
+
+```text
+16/12/2026
+* • Réviser
+× Faire les courses
+○ Réunion (25/12/2026 à 14h30)
+! – Une idée
+```
+
+Le texte barré d'une tâche abandonnée marche dans le terminal de VS Code et sur Mac. Dans une vieille fenêtre PowerShell de Windows, il peut s'afficher avec des caractères bizarres comme `[9m` : le code marche quand même.
+
+**3. Étape 3 : finir** – branche `fin-niveau-2`
+
+- `main.py` montre maintenant le niveau 2 : les symboles, une migration à demain, le Monthly Log, et l'erreur « migrer une note ».
+- Les fichiers de `logs/` ont été effacés puis recréés avec un seul lancement de `python main.py`.
+- Cette séance dans le journal de bord.
+
+**Ce qui a changé dans le code d'Adam**
+
+| Avant | Maintenant | Pourquoi |
+| --- | --- | --- |
+| `ligne()` était écrite trois fois, presque pareille, dans `Tache`, `Evenement` et `Note` | Elle est écrite une fois, dans `Entree` | C'est le **polymorphisme** demandé par le sujet : la même méthode `ligne()` affiche `•`, `○` ou `–`, car chaque classe donne son propre `symbole`. |
+| Rien n'obligeait une nouvelle sorte d'entrée à avoir un symbole | `symbole` est obligatoire dans `Entree`, comme `__str__` | Si on oublie le symbole dans une nouvelle classe, Python le signale tout de suite. |
+| La ligne d'un événement était `○ Réunion` | `○ Réunion (25/12/2026 à 14h30)` | C'est le résultat attendu à l'étape 2 : dans un log, on veut savoir quand a lieu l'événement. Trois tests d'Adam ont été mis à jour. |
+
+`Tache` garde sa propre `ligne()` pour une seule raison : une tâche abandonnée n'a pas de symbole, son nom est barré.
+
+**Les tests**
+
+22 tests de plus dans `test_journal.py` et `test_logs.py`, soit **100 tests**. Ils vérifient surtout la migration, comme le demande le sujet :
+
+- seules les tâches en cours bougent ;
+- un jour sans tâche ne migre rien ;
+- une mauvaise date est refusée sans rien déplacer ;
+- décembre passe bien à janvier.
+
+Les tests passent par 99 % des lignes du code (mesuré avec l'outil `coverage`).
+
+**Le niveau 2 est fini** : les 100 tests réussissent, flake8 et pydocstyle n'affichent rien, et `python main.py` montre tout le niveau 2.
+
+**Prochaine étape**
+
+- Mettre à jour le haut du README : les tableaux « Où en est le projet » (tout le niveau 2 est fait), `100 passed` dans « Lancer les tests », et la partie « Utiliser la bibliothèque » avec les signifiants, l'affichage et la migration (les exemples ci-dessus peuvent servir).
+- Rendre le projet (partie « À faire maintenant : rendre le projet »).
+- Pour le niveau 3, on décidera ensemble.
