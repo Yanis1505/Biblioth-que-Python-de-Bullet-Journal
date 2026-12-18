@@ -98,8 +98,7 @@ Bullet-Journal/
 ├── .github/workflows/ci.yml # la vérification automatique sur GitHub
 ├── main.py                  # la démonstration
 ├── requirements.txt         # les outils à installer
-├── README.md                # la présentation du projet
-└── RAPPORT_FINAL.md         # ce rapport
+└── README.md                # la présentation du projet (ce fichier)
 ```
 
 ### Nos règles de travail
